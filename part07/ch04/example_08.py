@@ -27,7 +27,7 @@ class CancellableStream:
 # Streamlit 사용
 if "streamer" not in st.session_state:
     from langchain_ollama import OllamaLLM
-    st.session_state.streamer = CancellableStream(OllamaLLM(model="llama4"))
+    st.session_state.streamer = CancellableStream(OllamaLLM(model="llama3.2"))
 
 col1, col2 = st.columns([4, 1])
 

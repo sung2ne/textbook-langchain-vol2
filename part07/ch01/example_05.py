@@ -1,32 +1,52 @@
 import streamlit as st
+from typing import List, Dict
 
 
-# 탭 레이아웃
-tab1, tab2, tab3 = st.tabs(["💬 채팅", "📄 문서", "⚙️ 설정"])
+def display_sources(sources: List[Dict]):
+    """출처 표시 컴포넌트"""
+    if not sources:
+        return
 
-with tab1:
-    st.header("채팅")
-    # 채팅 인터페이스
+    st.markdown("---")
+    st.markdown("**📚 출처**")
 
-with tab2:
-    st.header("문서 관리")
+    for i, source in enumerate(sources, 1):
+        with st.expander(f"출처 {i}: {source.get('title', '문서')}"):
+            # 메타데이터
+            col1, col2 = st.columns(2)
 
-    col1, col2 = st.columns([2, 1])
+            with col1:
+                if source.get("page"):
+                    st.write(f"📄 페이지: {source['page']}")
+                if source.get("source"):
+                    st.write(f"📁 파일: {source['source']}")
 
-    with col1:
-        st.subheader("업로드된 문서")
-        for i, doc in enumerate(st.session_state.get("documents", [])):
-            with st.expander(f"문서 {i + 1}"):
-                st.write(doc.page_content[:200] + "...")
-                st.json(doc.metadata)
+            with col2:
+                if source.get("score"):
+                    st.write(f"🎯 관련도: {source['score']:.2%}")
 
-    with col2:
-        st.subheader("통계")
-        st.metric("총 문서 수", len(st.session_state.get("documents", [])))
-        st.metric("총 문자 수", sum(
-            len(d.page_content) for d in st.session_state.get("documents", [])
-        ))
+            # 내용 미리보기
+            if source.get("content"):
+                st.markdown("**내용 미리보기:**")
+                st.markdown(f"> {source['content'][:300]}...")
 
-with tab3:
-    st.header("설정")
-    # 설정 UI
+
+# 사용 예시
+sources = [
+    {
+        "title": "LangChain 문서",
+        "source": "langchain_guide.pdf",
+        "page": 5,
+        "score": 0.92,
+        "content": "LangChain은 LLM 애플리케이션 개발을 위한 프레임워크입니다..."
+    },
+    {
+        "title": "RAG 튜토리얼",
+        "source": "rag_tutorial.md",
+        "page": None,
+        "score": 0.85,
+        "content": "RAG는 Retrieval-Augmented Generation의 약자로..."
+    }
+]
+
+display_sources(sources)

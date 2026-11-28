@@ -1,4 +1,6 @@
 from tqdm import tqdm
+from langchain_core.documents import Document
+from langchain_community.vectorstores import FAISS
 
 
 def create_faiss_index(documents, embeddings, batch_size=1000):

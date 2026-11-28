@@ -34,7 +34,7 @@ class RAGDiagnostics:
             issues.append(DiagnosticResult(
                 area="검색",
                 severity=severity,
-                issue=f"Precision@5이 낮음 ({precision:.2%})",
+                issue=f"Precision@5가 낮음 ({precision:.2%})",
                 recommendation="임베딩 모델 변경, 청킹 전략 개선"
             ))
 
@@ -45,7 +45,7 @@ class RAGDiagnostics:
             issues.append(DiagnosticResult(
                 area="검색",
                 severity=severity,
-                issue=f"Recall@5이 낮음 ({recall:.2%})",
+                issue=f"Recall@5가 낮음 ({recall:.2%})",
                 recommendation="k 값 증가, 하이브리드 검색 도입"
             ))
 
@@ -104,6 +104,7 @@ class RAGDiagnostics:
 # 사용
 diagnostics = RAGDiagnostics()
 
+# 예시 값(실제로는 Ch 03의 평가 결과를 넣습니다)
 metrics = {
     "precision@5": 0.55,
     "recall@5": 0.45,

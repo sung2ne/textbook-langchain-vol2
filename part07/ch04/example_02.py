@@ -1,4 +1,5 @@
-from langchain.callbacks.base import BaseCallbackHandler
+from langchain_core.callbacks import BaseCallbackHandler
+from langchain_ollama import OllamaLLM
 from typing import Any, Dict, List
 
 
@@ -34,5 +35,5 @@ def on_complete(full_text):
 
 handler = StreamingHandler(on_token=print_token, on_end=on_complete)
 
-llm = OllamaLLM(model="llama4", callbacks=[handler])
+llm = OllamaLLM(model="llama3.2", callbacks=[handler])
 llm.invoke("RAG를 설명해주세요.")

@@ -1,4 +1,4 @@
-from langchain_community.vectorstores import Chroma
+from langchain_chroma import Chroma
 from langchain_ollama import OllamaEmbeddings
 from langchain_ollama import OllamaLLM
 from langchain_core.documents import Document
@@ -11,7 +11,7 @@ class IntegratedMultimodalRAG:
 
     def __init__(self):
         self.embeddings = OllamaEmbeddings(model="nomic-embed-text")
-        self.llm = OllamaLLM(model="llama4")
+        self.llm = OllamaLLM(model="llama3.2")
         self.vectorstore = None
         self.image_describer = CachedImageDescriber()
         self.documents: List[Document] = []
@@ -61,7 +61,8 @@ class IntegratedMultimodalRAG:
 
         self.vectorstore = Chroma.from_documents(
             self.documents,
-            self.embeddings
+            self.embeddings,
+            collection_name="multimodal_rag"
         )
 
     def query(self, question: str, k: int = 5) -> Dict:

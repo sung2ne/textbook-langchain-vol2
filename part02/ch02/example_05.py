@@ -1,7 +1,5 @@
-# 기본 검색
-results = vectorstore.similarity_search("AI 개발 도구", k=3)
+# 유사도 점수 포함
+results = vectorstore.similarity_search_with_score("프로그래밍 언어", k=3)
 
-for doc in results:
-    print(f"내용: {doc.page_content[:50]}...")
-    print(f"메타: {doc.metadata}")
-    print()
+for doc, score in results:
+    print(f"[{score:.4f}] {doc.page_content[:50]}...")

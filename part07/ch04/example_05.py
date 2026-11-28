@@ -1,5 +1,6 @@
 import streamlit as st
 from langchain_ollama import OllamaLLM
+from typing import List
 
 
 def stream_with_streamlit(question: str, contexts: List[str]):
@@ -17,7 +18,7 @@ def stream_with_streamlit(question: str, contexts: List[str]):
     full_response = ""
 
     # LLM 스트리밍
-    llm = OllamaLLM(model="llama4")
+    llm = OllamaLLM(model="llama3.2")
 
     for chunk in llm.stream(prompt):
         full_response += chunk

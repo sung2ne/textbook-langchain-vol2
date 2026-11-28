@@ -1,35 +1,66 @@
-from langchain.text_splitter import RecursiveCharacterTextSplitter
+class HierarchicalDocumentProcessor:
+    """계층적 문서 처리기"""
 
+    def process(self, content: str, source: str) -> List[Document]:
+        """계층 구조 유지하며 처리"""
+        documents = []
+        hierarchy = []  # [h1, h2, h3, ...]
 
-def split_with_metadata(documents, chunk_size=500, chunk_overlap=50):
-    """메타데이터를 유지하며 분할"""
-    splitter = RecursiveCharacterTextSplitter(
-        chunk_size=chunk_size,
-        chunk_overlap=chunk_overlap
-    )
+        current_content = []
+        current_heading = None
 
-    split_docs = splitter.split_documents(documents)
+        for line in content.split("\n"):
+            heading_match = re.match(r'^(#{1,6})\s+(.+)$', line)
 
-    # 청크 인덱스 추가
-    current_source = None
-    chunk_index = 0
+            if heading_match:
+                # 이전 내용 저장
+                if current_heading and "".join(current_content).strip():
+                    doc = self._create_document(
+                        current_content, current_heading, hierarchy, source
+                    )
+                    documents.append(doc)
 
-    for doc in split_docs:
-        source = doc.metadata.get("source", "")
+                # 계층 업데이트
+                level = len(heading_match.group(1))
+                title = heading_match.group(2)
 
-        if source != current_source:
-            current_source = source
-            chunk_index = 0
+                # 현재 레벨 이상 제거
+                hierarchy = hierarchy[:level - 1]
+                hierarchy.append(title)
 
-        doc.metadata["chunk_index"] = chunk_index
-        doc.metadata["chunk_size"] = len(doc.page_content)
-        chunk_index += 1
+                current_heading = {"title": title, "level": level}
+                current_content = []
+            else:
+                current_content.append(line)
 
-    return split_docs
+        # 마지막 섹션
+        if current_heading and "".join(current_content).strip():
+            doc = self._create_document(
+                current_content, current_heading, hierarchy, source
+            )
+            documents.append(doc)
+
+        return documents
+
+    def _create_document(self, content, heading, hierarchy, source):
+        """문서 생성"""
+        return Document(
+            page_content="\n".join(content).strip(),
+            metadata={
+                "source": source,
+                "title": heading["title"],
+                "level": heading["level"],
+                "hierarchy": " > ".join(hierarchy),
+                "parent": hierarchy[-2] if len(hierarchy) > 1 else None
+            }
+        )
 
 
 # 사용
-split_docs = split_with_metadata(docs)
+processor = HierarchicalDocumentProcessor()
+docs = processor.process(markdown_content, "guide.md")
 
-for doc in split_docs[:3]:
-    print(f"청크 {doc.metadata['chunk_index']}: {len(doc.page_content)}자")
+for doc in docs:
+    print(f"계층: {doc.metadata['hierarchy']}")
+    print(f"부모: {doc.metadata.get('parent', 'None')}")
+    print()
