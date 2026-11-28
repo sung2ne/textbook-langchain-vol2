@@ -1,5 +1,4 @@
-from langchain.prompts import PromptTemplate
-from langchain.schema.runnable import RunnablePassthrough
+from langchain_core.prompts import PromptTemplate
 
 
 def generate_hypothetical_answer(question: str) -> str:
@@ -24,7 +23,7 @@ class HyDERetriever:
     def __init__(self, vectorstore, llm):
         self.vectorstore = vectorstore
         self.llm = llm
-        self.embeddings = vectorstore._embedding_function
+        self.embeddings = vectorstore.embeddings
 
     def invoke(self, question: str, k: int = 3):
         # 1. 가상 답변 생성

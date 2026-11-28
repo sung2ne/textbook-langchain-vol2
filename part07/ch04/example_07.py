@@ -27,13 +27,22 @@ def stream_with_typing(llm, prompt: str, min_delay: float = 0.01,
         full_response += chunk
         container.markdown(full_response + "▌")
 
-        # 문장 부호 후 더 긴 지연
-        if chunk in ".!?":
+        # 문장 부호 후 더 긴 지연(조각의 마지막 글자로 판단, 빈 조각은 제외)
+        last = chunk.strip()[-1:]
+        if last in (".", "!", "?"):
             time.sleep(max_delay * 3)
-        elif chunk in ",;:":
+        elif last in (",", ";", ":"):
             time.sleep(max_delay * 2)
         else:
             time.sleep(random.uniform(min_delay, max_delay))
 
     container.markdown(full_response)
     return full_response
+
+
+# 사용
+if prompt := st.chat_input("질문"):
+    from langchain_ollama import OllamaLLM
+
+    with st.chat_message("assistant"):
+        stream_with_typing(OllamaLLM(model="llama3.2"), prompt)

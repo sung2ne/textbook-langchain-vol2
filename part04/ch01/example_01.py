@@ -1,7 +1,7 @@
 from langchain_ollama import OllamaLLM
-from langchain.prompts import PromptTemplate
+from langchain_core.prompts import PromptTemplate
 
-llm = OllamaLLM(model="llama4")
+llm = OllamaLLM(model="llama3.2")
 
 rewrite_prompt = PromptTemplate(
     template="""다음 질문을 검색에 적합한 형태로 재작성하세요.

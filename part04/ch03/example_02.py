@@ -1,12 +1,14 @@
 from langchain_ollama import OllamaLLM
-from langchain.prompts import PromptTemplate
+from langchain_core.prompts import PromptTemplate
+from langchain_core.documents import Document
+from typing import List, Tuple
 
 
 class LLMReranker:
     """LLM 기반 리랭커"""
 
     def __init__(self, llm=None):
-        self.llm = llm or OllamaLLM(model="llama4")
+        self.llm = llm or OllamaLLM(model="llama3.2")
 
         self.prompt = PromptTemplate(
             template="""다음 문서가 질문에 얼마나 관련있는지 1-10 점수로 평가하세요.
@@ -29,7 +31,7 @@ class LLMReranker:
             # 숫자 추출
             score = float("".join(c for c in result if c.isdigit() or c == "."))
             return min(max(score, 1), 10) / 10  # 0-1 정규화
-        except:
+        except ValueError:  # 답에서 숫자를 뽑지 못하면 중간값
             return 0.5
 
     def rerank(self, query: str, documents: List[Document],

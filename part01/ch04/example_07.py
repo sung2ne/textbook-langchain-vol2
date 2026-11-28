@@ -1,5 +1,6 @@
 import numpy as np
 from typing import Optional
+from langchain_ollama import OllamaEmbeddings
 
 
 class EmbeddingUtils:
