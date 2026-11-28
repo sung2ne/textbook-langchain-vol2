@@ -2,51 +2,47 @@ import streamlit as st
 from typing import List, Dict
 
 
-def display_sources(sources: List[Dict]):
-    """출처 표시 컴포넌트"""
-    if not sources:
+def display_search_results(query: str, results: List[Dict]):
+    """검색 결과 시각화"""
+    st.subheader(f"🔍 '{query}' 검색 결과")
+
+    if not results:
+        st.info("검색 결과가 없습니다.")
         return
 
-    st.markdown("---")
-    st.markdown("**📚 출처**")
+    # 결과 요약
+    st.write(f"총 {len(results)}개 결과")
 
-    for i, source in enumerate(sources, 1):
-        with st.expander(f"출처 {i}: {source.get('title', '문서')}"):
-            # 메타데이터
-            col1, col2 = st.columns(2)
+    # 결과 목록
+    for i, result in enumerate(results, 1):
+        score = result.get("score", 0)
+
+        # 점수에 따른 색상
+        if score >= 0.8:
+            color = "🟢"
+        elif score >= 0.6:
+            color = "🟡"
+        else:
+            color = "🔴"
+
+        with st.container():
+            col1, col2 = st.columns([4, 1])
 
             with col1:
-                if source.get("page"):
-                    st.write(f"📄 페이지: {source['page']}")
-                if source.get("source"):
-                    st.write(f"📁 파일: {source['source']}")
+                st.markdown(f"**{i}. {result.get('title', '문서')}** {color}")
+                st.markdown(f"_{result.get('content', '')[:150]}..._")
 
             with col2:
-                if source.get("score"):
-                    st.write(f"🎯 관련도: {source['score']:.2%}")
+                st.metric("관련도", f"{score:.0%}")
 
-            # 내용 미리보기
-            if source.get("content"):
-                st.markdown("**내용 미리보기:**")
-                st.markdown(f"> {source['content'][:300]}...")
+            st.divider()
 
 
-# 사용 예시
-sources = [
-    {
-        "title": "LangChain 문서",
-        "source": "langchain_guide.pdf",
-        "page": 5,
-        "score": 0.92,
-        "content": "LangChain은 LLM 애플리케이션 개발을 위한 프레임워크입니다..."
-    },
-    {
-        "title": "RAG 튜토리얼",
-        "source": "rag_tutorial.md",
-        "page": None,
-        "score": 0.85,
-        "content": "RAG는 Retrieval-Augmented Generation의 약자로..."
-    }
+# 테스트
+test_results = [
+    {"title": "LangChain 소개", "content": "LangChain은 LLM 프레임워크...", "score": 0.95},
+    {"title": "RAG 개념", "content": "RAG는 검색 증강 생성...", "score": 0.82},
+    {"title": "벡터 DB", "content": "벡터 데이터베이스는...", "score": 0.65},
 ]
 
-display_sources(sources)
+display_search_results("LangChain", test_results)

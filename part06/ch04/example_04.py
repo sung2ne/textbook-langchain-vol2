@@ -1,6 +1,7 @@
 from langchain_community.retrievers import BM25Retriever
-from langchain.retrievers import EnsembleRetriever
+from langchain_classic.retrievers import EnsembleRetriever
 from langchain_core.documents import Document
+from typing import List, Dict
 
 
 class HybridSearchOptimizer:
@@ -34,7 +35,7 @@ class HybridSearchOptimizer:
         best_score = 0
 
         for vector_weight in [0.3, 0.4, 0.5, 0.6, 0.7]:
-            bm25_weight = 1.0 - vector_weight
+            bm25_weight = round(1.0 - vector_weight, 1)
             weights = (vector_weight, bm25_weight)
 
             retriever = self.create_hybrid_retriever(documents, weights)
@@ -55,11 +56,11 @@ class HybridSearchOptimizer:
         hits = 0
 
         for query_data in test_queries:
-            query = query_data["query"]
-            relevant = set(query_data.get("relevant_docs", []))
+            query = query_data["question"]
+            relevant = set(query_data.get("relevant_doc_ids", []))
 
-            results = retriever.get_relevant_documents(query)
-            retrieved = set(doc.metadata.get("id", "") for doc in results)
+            results = retriever.invoke(query)
+            retrieved = set(doc.metadata.get("doc_id", "") for doc in results)
 
             if retrieved & relevant:
                 hits += 1

@@ -62,7 +62,7 @@ thresholds = {
 
 checker = ThresholdChecker(thresholds)
 
-# 실제 메트릭
+# 예시 값(실제로는 run_evaluation()이 돌려준 run.metrics를 넣습니다)
 metrics = {
     "precision@5": 0.75,
     "recall@5": 0.55,  # 임계값 미달

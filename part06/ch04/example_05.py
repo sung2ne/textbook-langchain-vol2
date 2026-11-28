@@ -5,7 +5,7 @@ from typing import Dict, List
 class PromptOptimizer:
     """프롬프트 최적화"""
 
-    def __init__(self, model: str = "llama4"):
+    def __init__(self, model: str = "llama3.2"):
         self.llm = OllamaLLM(model=model)
 
         self.prompt_templates = {

@@ -7,7 +7,7 @@ import base64
 class VisionRAG:
     """비전 LLM 기반 RAG"""
 
-    def __init__(self, vision_model: str = "llava", text_model: str = "llama4"):
+    def __init__(self, vision_model: str = "llava", text_model: str = "llama3.2"):
         self.vision_model = vision_model
         self.text_model = text_model
         self.documents: List[Document] = []

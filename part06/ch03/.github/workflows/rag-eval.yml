@@ -1,0 +1,39 @@
+name: RAG Evaluation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '0 0 * * *'  # 매일 0시(UTC 기준, 한국 시간 오전 9시)
+
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+
+      - name: Run evaluation
+        run: |
+          python scripts/evaluate.py --test-set test_sets/main.json --output results.json
+
+      - name: Check thresholds
+        run: |
+          python scripts/check_thresholds.py --results results.json --config thresholds.yaml
+
+      - name: Upload results
+        uses: actions/upload-artifact@v7
+        with:
+          name: evaluation-results
+          path: results.json

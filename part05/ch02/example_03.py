@@ -1,6 +1,7 @@
 import re
 from dataclasses import dataclass
 from typing import List, Optional
+from langchain_core.documents import Document
 
 
 @dataclass
@@ -106,7 +107,7 @@ LangChain은 LLM 프레임워크입니다.
 pip install langchain
 
 ### 요구사항
-Python 3.10 이상이 필요합니다.
+Python 3.11 이상이 필요합니다.
 """
 
 root = parser.parse(markdown)

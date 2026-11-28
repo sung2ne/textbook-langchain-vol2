@@ -1,24 +1,24 @@
 from typing import List, Union
 import numpy as np
+from PIL import Image
+from sentence_transformers import SentenceTransformer
 
 
 class MultimodalEmbeddings:
     """멀티모달 임베딩 (CLIP 기반)"""
 
     def __init__(self):
-        # CLIP 모델 로드 (실제로는 clip-as-service 사용)
-        self.text_dim = 512
-        self.image_dim = 512
+        # 이미지는 CLIP 원본, 텍스트는 같은 512차원 공간에 맞춘 다국어 인코더
+        self.image_model = SentenceTransformer("clip-ViT-B-32")
+        self.text_model = SentenceTransformer("sentence-transformers/clip-ViT-B-32-multilingual-v1")
 
     def embed_text(self, text: str) -> List[float]:
         """텍스트 임베딩"""
-        # 실제로는 CLIP 텍스트 인코더 사용
-        return [0.0] * self.text_dim
+        return self.text_model.encode(text).tolist()
 
     def embed_image(self, image_path: str) -> List[float]:
         """이미지 임베딩"""
-        # 실제로는 CLIP 이미지 인코더 사용
-        return [0.0] * self.image_dim
+        return self.image_model.encode(Image.open(image_path)).tolist()
 
     def embed_documents(self, items: List[dict]) -> List[List[float]]:
         """문서/이미지 임베딩"""

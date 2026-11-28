@@ -1,8 +1,8 @@
 from sentence_transformers import CrossEncoder
-from langchain_community.vectorstores import Chroma
+from langchain_chroma import Chroma
 from langchain_ollama import OllamaEmbeddings
 from langchain_community.retrievers import BM25Retriever
-from langchain.retrievers import EnsembleRetriever
+from langchain_classic.retrievers import EnsembleRetriever
 from langchain_core.documents import Document
 from typing import List, Tuple
 
@@ -15,7 +15,10 @@ class AdvancedRetrievalSystem:
         self.embeddings = OllamaEmbeddings(model="nomic-embed-text")
 
         # 벡터 저장소
-        self.vectorstore = Chroma.from_documents(documents, self.embeddings)
+        self.vectorstore = Chroma.from_documents(
+            documents, self.embeddings,
+            collection_name="advanced_retrieval"  # 다른 예제의 기본 컬렉션과 섞이지 않게
+        )
 
         # BM25
         self.bm25_retriever = BM25Retriever.from_documents(documents)
@@ -25,7 +28,7 @@ class AdvancedRetrievalSystem:
 
     def retrieve(self, query: str, initial_k: int = 20, final_k: int = 5,
                  use_hybrid: bool = True, use_rerank: bool = True,
-                 threshold: float = 0.0) -> List[Tuple[Document, float]]:
+                 threshold: float = float("-inf")) -> List[Tuple[Document, float]]:
         """검색 실행"""
         # 1단계: 초기 검색
         if use_hybrid:
@@ -53,7 +56,7 @@ class AdvancedRetrievalSystem:
             doc_scores = list(zip(initial_results, scores))
             doc_scores.sort(key=lambda x: x[1], reverse=True)
 
-            # 임계값 필터링
+            # 임계값 필터링 (기본값 -inf는 거르지 않음, Cross-Encoder 점수는 음수도 나온다)
             filtered = [(doc, score) for doc, score in doc_scores if score >= threshold]
             return filtered[:final_k]
         else:
