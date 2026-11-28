@@ -50,7 +50,7 @@ class CompletePDFProcessor:
                             page_content=natural_text,
                             metadata={
                                 "source": pdf_path,
-                                "page": page_num + 1,
+                                "page": page_num,  # PyPDFLoader처럼 0부터 센다
                                 "table_index": table_num,
                                 "type": "table"
                             }

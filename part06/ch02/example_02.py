@@ -2,14 +2,14 @@ from langchain_ollama import OllamaLLM
 from langchain_core.documents import Document
 from typing import List, Dict
 import json
-import re
 
 
 class SyntheticTestSetGenerator:
     """합성 테스트셋 생성기"""
 
-    def __init__(self, model: str = "llama4"):
-        self.llm = OllamaLLM(model=model)
+    def __init__(self, model: str = "llama3.2"):
+        # format="json": 응답을 JSON 문법에 맞게만 생성한다(1권 PART 03 Ch 04)
+        self.llm = OllamaLLM(model=model, format="json")
 
     def generate_questions(self, document: Document, num_questions: int = 3) -> List[Dict]:
         """문서에서 질문 생성"""
@@ -25,25 +25,22 @@ class SyntheticTestSetGenerator:
 2. 다양한 난이도 (쉬움, 보통, 어려움)
 3. 구체적이고 명확한 질문
 
-JSON 형식으로 응답하세요:
-[
-  {{"question": "...", "answer": "...", "difficulty": "easy|medium|hard"}}
-]
+qa_pairs 키 하나를 가진 JSON 객체로 응답하세요.
+qa_pairs는 목록이고, 각 항목은 question(질문), answer(답변), difficulty(easy, medium, hard 중 하나) 키를 가진 객체입니다.
 """
 
         response = self.llm.invoke(prompt)
 
-        # JSON 추출
+        # JSON 파싱(문법은 맞아도 키와 모양은 다를 수 있어 확인한다)
         try:
-            # JSON 부분만 추출
-            json_match = re.search(r'\[.*\]', response, re.DOTALL)
-            if json_match:
-                qa_pairs = json.loads(json_match.group())
-                return qa_pairs
+            data = json.loads(response)
         except json.JSONDecodeError:
-            pass
+            return []
 
-        return []
+        qa_pairs = data.get("qa_pairs", []) if isinstance(data, dict) else []
+        qa_pairs = [qa for qa in qa_pairs
+                    if isinstance(qa, dict) and qa.get("question") and qa.get("answer")]
+        return qa_pairs[:num_questions]
 
     def generate_from_documents(self, documents: List[Document],
                                questions_per_doc: int = 2) -> List[Dict]:
@@ -54,8 +51,10 @@ JSON 형식으로 응답하세요:
             qa_pairs = self.generate_questions(doc, questions_per_doc)
 
             for qa in qa_pairs:
+                # 수동 테스트셋(TestCase)과 같은 키로 맞춘다
+                qa["ground_truth"] = qa.pop("answer")
+                qa["relevant_doc_ids"] = [doc.metadata.get("doc_id", "unknown")]
                 qa["source"] = doc.metadata.get("source", "unknown")
-                qa["doc_id"] = doc.metadata.get("doc_id", "unknown")
 
             all_qa_pairs.extend(qa_pairs)
 
@@ -86,4 +85,4 @@ qa_pairs = generator.generate_from_documents(documents, questions_per_doc=2)
 print(f"생성된 Q&A 쌍: {len(qa_pairs)}개")
 for qa in qa_pairs:
     print(f"\nQ: {qa.get('question', 'N/A')}")
-    print(f"A: {qa.get('answer', 'N/A')}")
+    print(f"A: {qa.get('ground_truth', 'N/A')}")

@@ -1,4 +1,7 @@
 import yaml
+from langchain_ollama import OllamaEmbeddings
+from langchain_core.documents import Document
+from typing import List
 
 
 class ConfigurableSearchPipeline:
@@ -6,7 +9,7 @@ class ConfigurableSearchPipeline:
 
     DEFAULT_CONFIG = {
         "embedding_model": "nomic-embed-text",
-        "llm_model": "llama4",
+        "llm_model": "llama3.2",
         "reranker_model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
         "default_strategy": {
             "use_hybrid": True,

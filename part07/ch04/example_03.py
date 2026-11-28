@@ -1,8 +1,8 @@
 from fastapi import FastAPI
 from fastapi.responses import StreamingResponse
 from langchain_ollama import OllamaLLM
+from typing import List
 import json
-import asyncio
 
 
 app = FastAPI()
@@ -22,12 +22,11 @@ async def generate_stream(question: str, contexts: List[str]):
 답변:"""
 
     # 3. LLM 스트리밍
-    llm = OllamaLLM(model="llama4")
+    llm = OllamaLLM(model="llama3.2")
 
-    for chunk in llm.stream(prompt):
+    async for chunk in llm.astream(prompt):
         data = {"type": "token", "data": chunk}
         yield f"data: {json.dumps(data)}\n\n"
-        await asyncio.sleep(0)  # 이벤트 루프 양보
 
     # 4. 완료 신호
     yield f"data: {json.dumps({'type': 'done'})}\n\n"
