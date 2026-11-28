@@ -4,15 +4,16 @@ def check_environment():
 
     # Python 버전
     import sys
-    py_version = sys.version_info
-    checks.append(("Python 3.10+", py_version >= (3, 10)))
+    py_version = sys.version_info[:2]
+    checks.append(("Python 3.11~3.14", (3, 11) <= py_version <= (3, 14)))
 
-    # LangChain
-    try:
-        import langchain
-        checks.append(("LangChain", True))
-    except ImportError:
-        checks.append(("LangChain", False))
+    # LangChain과 2권에서 새로 쓰는 LangChain 패키지
+    for module in ["langchain", "langchain_classic", "langchain_chroma", "langchain_huggingface"]:
+        try:
+            __import__(module)
+            checks.append((module, True))
+        except ImportError:
+            checks.append((module, False))
 
     # Ollama 임베딩
     try:

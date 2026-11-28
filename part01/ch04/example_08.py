@@ -39,7 +39,7 @@ class EmbeddingConfig:
             )
 
         elif provider == EmbeddingProvider.HUGGINGFACE:
-            from langchain_community.embeddings import HuggingFaceEmbeddings
+            from langchain_huggingface import HuggingFaceEmbeddings
             return HuggingFaceEmbeddings(
                 model_name=config["model_name"],
                 model_kwargs={"device": config.get("device", "cpu")}
