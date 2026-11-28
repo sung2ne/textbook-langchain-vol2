@@ -1,18 +1,15 @@
-from langchain.schema import BaseRetriever, Document
+from langchain_core.retrievers import BaseRetriever
+from langchain_core.documents import Document
 from typing import List
-import numpy as np
 
 
 class HybridRetriever(BaseRetriever):
     """커스텀 하이브리드 검색기"""
 
-    bm25_retriever: any
-    vector_retriever: any
+    bm25_retriever: BaseRetriever
+    vector_retriever: BaseRetriever
     bm25_weight: float = 0.5
     k: int = 5
-
-    class Config:
-        arbitrary_types_allowed = True
 
     def _get_relevant_documents(self, query: str) -> List[Document]:
         # BM25 검색

@@ -1,4 +1,5 @@
 from tqdm import tqdm
+from langchain_ollama import OllamaEmbeddings
 
 
 def embed_documents_batch(embeddings, documents, batch_size=100):

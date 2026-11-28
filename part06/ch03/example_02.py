@@ -50,7 +50,7 @@ class BatchEvaluator:
         return results
 
     def evaluate_with_retry(self, test_cases: List[Dict],
-                           max_retries: int = 3) -> List[Dict]:
+                           max_retries: int = 3) -> Dict:
         """재시도 포함 평가"""
         results = []
         failed = []

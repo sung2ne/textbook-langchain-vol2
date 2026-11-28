@@ -16,7 +16,7 @@ class VectorStoreFactory:
         """벡터 저장소 생성"""
 
         if store_type == VectorStoreType.CHROMA:
-            from langchain_community.vectorstores import Chroma
+            from langchain_chroma import Chroma
             return Chroma(
                 embedding_function=embeddings,
                 collection_name=kwargs.get("collection_name", "default"),
@@ -34,8 +34,8 @@ class VectorStoreFactory:
                 raise ValueError("FAISS requires documents or texts")
 
         elif store_type == VectorStoreType.QDRANT:
-            from langchain_community.vectorstores import Qdrant
-            return Qdrant.from_documents(
+            from langchain_qdrant import QdrantVectorStore
+            return QdrantVectorStore.from_documents(
                 kwargs.get("documents", []),
                 embeddings,
                 location=kwargs.get("location", ":memory:"),
@@ -50,7 +50,7 @@ class VectorStoreFactory:
         """문서로부터 벡터 저장소 생성"""
 
         if store_type == VectorStoreType.CHROMA:
-            from langchain_community.vectorstores import Chroma
+            from langchain_chroma import Chroma
             return Chroma.from_documents(
                 documents,
                 embeddings,
@@ -63,8 +63,8 @@ class VectorStoreFactory:
             return FAISS.from_documents(documents, embeddings)
 
         elif store_type == VectorStoreType.QDRANT:
-            from langchain_community.vectorstores import Qdrant
-            return Qdrant.from_documents(
+            from langchain_qdrant import QdrantVectorStore
+            return QdrantVectorStore.from_documents(
                 documents,
                 embeddings,
                 location=kwargs.get("location", ":memory:"),
