@@ -8,7 +8,7 @@ def analyze_query(query: str) -> dict:
 
     # 코드 관련 용어 확인
     code_terms = ["함수", "클래스", "메서드", "API", "function", "class", "method"]
-    analysis["has_code_terms"] = any(term in query.lower() for term in code_terms)
+    analysis["has_code_terms"] = any(term.lower() in query.lower() for term in code_terms)
 
     # 질문 여부
     analysis["is_question"] = query.endswith("?") or any(

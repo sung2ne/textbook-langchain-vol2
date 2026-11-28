@@ -1,13 +1,8 @@
-texts = [
-    "오늘 날씨가 좋습니다.",
-    "화창한 하루입니다.",
-    "비가 오고 있습니다.",
-    "LangChain은 프레임워크입니다.",
-]
+# 질문 임베딩 (검색할 때)
+query_vector = embeddings.embed_query("LangChain이 뭐야?")
 
-# 여러 텍스트 한번에 임베딩
-vectors = embeddings.embed_documents(texts)
-
-print(f"텍스트 수: {len(texts)}")
-print(f"벡터 수: {len(vectors)}")
-print(f"각 벡터 차원: {len(vectors[0])}")
+# 문서 임베딩 (저장할 때)
+doc_vectors = embeddings.embed_documents([
+    "LangChain은 LLM 프레임워크입니다.",
+    "Python으로 AI 앱을 만들 수 있습니다."
+])

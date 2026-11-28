@@ -29,9 +29,12 @@ documents = [Document(page_content=f"테스트 문서 {i}") for i in range(1000)
 queries = ["검색어 1", "검색어 2", "검색어 3"]
 
 # ChromaDB 벤치마크
-from langchain_community.vectorstores import Chroma
+from langchain_chroma import Chroma
 
-chroma = Chroma(embedding_function=embeddings)
+chroma = Chroma(
+    collection_name="vectordb_benchmark",  # 다른 예제의 기본 컬렉션과 섞이지 않게
+    embedding_function=embeddings
+)
 chroma_results = benchmark_vectorstore("ChromaDB", chroma, documents[:100], queries)
 
 # FAISS 벤치마크

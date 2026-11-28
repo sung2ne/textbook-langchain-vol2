@@ -1,4 +1,6 @@
 from flashrank import Ranker, RerankRequest
+from langchain_core.documents import Document
+from typing import List, Tuple
 
 
 class FlashReranker:

@@ -1,9 +1,9 @@
-from langchain_community.vectorstores import Chroma
+from langchain_chroma import Chroma
 from langchain_ollama import OllamaEmbeddings
 from langchain_community.retrievers import BM25Retriever
-from langchain.retrievers import EnsembleRetriever
+from langchain_classic.retrievers import EnsembleRetriever
 from langchain_ollama import OllamaLLM
-from langchain.prompts import PromptTemplate
+from langchain_core.prompts import PromptTemplate
 from langchain_core.documents import Document
 from sentence_transformers import CrossEncoder
 from typing import List, Tuple, Optional
@@ -26,8 +26,11 @@ class SearchPipeline:
 
         # 컴포넌트 초기화
         self.embeddings = OllamaEmbeddings(model="nomic-embed-text")
-        self.llm = OllamaLLM(model="llama4")
-        self.vectorstore = Chroma.from_documents(documents, self.embeddings)
+        self.llm = OllamaLLM(model="llama3.2")
+        self.vectorstore = Chroma.from_documents(
+            documents, self.embeddings,
+            collection_name="search_pipeline"  # 다른 예제의 기본 컬렉션과 섞이지 않게
+        )
         self.bm25_retriever = BM25Retriever.from_documents(documents)
         self.reranker = CrossEncoder("cross-encoder/ms-marco-MiniLM-L-6-v2")
 

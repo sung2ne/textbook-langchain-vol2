@@ -1,21 +1,21 @@
-from langchain.retrievers.multi_query import MultiQueryRetriever
+from langchain_classic.retrievers import ContextualCompressionRetriever
+from langchain_classic.retrievers.document_compressors import LLMChainExtractor
 from langchain_ollama import OllamaLLM
 
-llm = OllamaLLM(model="llama4")
+llm = OllamaLLM(model="llama3.2")
 
-# 기본 retriever
-base_retriever = vectorstore.as_retriever(search_kwargs={"k": 3})
+# 압축기 생성
+compressor = LLMChainExtractor.from_llm(llm)
 
-# MultiQueryRetriever
-retriever = MultiQueryRetriever.from_llm(
-    retriever=base_retriever,
-    llm=llm
+# 압축 Retriever
+retriever = ContextualCompressionRetriever(
+    base_compressor=compressor,
+    base_retriever=vectorstore.as_retriever()
 )
 
-# "파이썬 배우기" →
-#   1. "파이썬 프로그래밍 입문"
-#   2. "Python 학습 방법"
-#   3. "파이썬 시작하기 튜토리얼"
-# 각각 검색 후 결과 통합
+# 검색 결과에서 질문 관련 부분만 추출
+results = retriever.invoke("파이썬 설치 방법")
 
-results = retriever.invoke("파이썬 배우기")
+# 설명용 예시
+# 원본: "파이썬은 1991년에 만들어졌습니다. 설치는 python.org에서..."
+# 압축: "설치는 python.org에서 다운로드하여 진행합니다."
