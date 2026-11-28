@@ -1,75 +1,33 @@
-from pathlib import Path
 from langchain_core.documents import Document
+from typing import Iterator
 
 
-class MultiFormatLoader:
-    """다중 형식 문서 로더"""
+def lazy_load_large_file(file_path: str, chunk_size: int = 1000) -> Iterator[Document]:
+    """대용량 파일을 청크 단위로 로드"""
+    with open(file_path, "r", encoding="utf-8") as f:
+        lines = []
+        chunk_no = 0
 
-    def __init__(self, directory: str):
-        self.directory = Path(directory)
+        for line in f:
+            lines.append(line)
 
-    def load(self) -> List[Document]:
-        """모든 지원 형식 로드"""
-        documents = []
+            if len(lines) >= chunk_size:
+                chunk_no += 1
+                yield Document(
+                    page_content="".join(lines),
+                    metadata={"source": file_path, "chunk": chunk_no}
+                )
+                lines = []
 
-        # 텍스트 파일
-        documents.extend(self._load_text())
-
-        # PDF 파일
-        documents.extend(self._load_pdf())
-
-        # Markdown 파일
-        documents.extend(self._load_markdown())
-
-        return documents
-
-    def _load_text(self) -> List[Document]:
-        docs = []
-        for file_path in self.directory.glob("**/*.txt"):
-            with open(file_path, "r", encoding="utf-8") as f:
-                content = f.read()
-            docs.append(Document(
-                page_content=content,
-                metadata={"source": str(file_path), "type": "text"}
-            ))
-        return docs
-
-    def _load_pdf(self) -> List[Document]:
-        docs = []
-        try:
-            from langchain_community.document_loaders import PyPDFLoader
-            for file_path in self.directory.glob("**/*.pdf"):
-                loader = PyPDFLoader(str(file_path))
-                pages = loader.load()
-                for page in pages:
-                    page.metadata["type"] = "pdf"
-                docs.extend(pages)
-        except ImportError:
-            print("PDF 로딩을 위해 pypdf를 설치하세요")
-        return docs
-
-    def _load_markdown(self) -> List[Document]:
-        docs = []
-        for file_path in self.directory.glob("**/*.md"):
-            with open(file_path, "r", encoding="utf-8") as f:
-                content = f.read()
-            docs.append(Document(
-                page_content=content,
-                metadata={"source": str(file_path), "type": "markdown"}
-            ))
-        return docs
+        # 남은 라인 처리
+        if lines:
+            yield Document(
+                page_content="".join(lines),
+                metadata={"source": file_path, "chunk": "last"}
+            )
 
 
-# 사용
-loader = MultiFormatLoader("./documents")
-documents = loader.load()
-
-# 형식별 통계
-by_type = {}
-for doc in documents:
-    doc_type = doc.metadata.get("type", "unknown")
-    by_type[doc_type] = by_type.get(doc_type, 0) + 1
-
-print("형식별 문서 수:")
-for doc_type, count in by_type.items():
-    print(f"  {doc_type}: {count}개")
+# 사용 (메모리 효율적)
+for doc in lazy_load_large_file("./large_file.txt", chunk_size=500):
+    # 각 청크 처리
+    print(f"청크: {doc.metadata['chunk']}, 길이: {len(doc.page_content)}")

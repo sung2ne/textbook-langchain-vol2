@@ -1,6 +1,6 @@
-from langchain.retrievers import EnsembleRetriever
+from langchain_classic.retrievers import EnsembleRetriever
 from langchain_community.retrievers import BM25Retriever
-from langchain_community.vectorstores import Chroma
+from langchain_chroma import Chroma
 from langchain_ollama import OllamaEmbeddings
 from langchain_core.documents import Document
 from typing import List
@@ -13,8 +13,10 @@ class AdvancedHybridSearch:
         self.documents = documents
         self.embeddings = OllamaEmbeddings(model="nomic-embed-text")
 
-        # 벡터 저장소
-        self.vectorstore = Chroma.from_documents(documents, self.embeddings)
+        # 벡터 저장소 (앞 예제의 기본 컬렉션과 섞이지 않게 이름을 따로 줌)
+        self.vectorstore = Chroma.from_documents(
+            documents, self.embeddings, collection_name="advanced_hybrid"
+        )
 
         # BM25
         self.bm25_retriever = BM25Retriever.from_documents(documents)
@@ -40,7 +42,7 @@ class AdvancedHybridSearch:
                 retrievers=[self.bm25_retriever, vector_retriever],
                 weights=[bm25_weight, 1 - bm25_weight]
             )
-            return ensemble.invoke(query)
+            return ensemble.invoke(query)[:k]
 
         elif method == "rrf":
             self.bm25_retriever.k = k * 2

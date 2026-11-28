@@ -15,7 +15,7 @@ class StepBackRetriever:
         # 3. 일반적 질문으로 검색
         general_results = self.vectorstore.similarity_search(general_question, k=k)
 
-        # 4. 결과 결합 (중복 제거)
+        # 4. 결과 결합 (중복 제거, 최대 2k개)
         seen = set()
         combined = []
 
@@ -24,4 +24,4 @@ class StepBackRetriever:
                 seen.add(doc.page_content)
                 combined.append(doc)
 
-        return combined[:k]
+        return combined
