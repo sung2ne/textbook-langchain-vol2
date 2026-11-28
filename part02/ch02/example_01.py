@@ -1,5 +1,11 @@
-# 공통 인터페이스
-vectorstore.add_documents(documents)      # 문서 추가
-vectorstore.similarity_search(query)      # 유사 검색
-vectorstore.similarity_search_with_score(query)  # 점수 포함 검색
-vectorstore.as_retriever()                # Retriever로 변환
+from langchain_chroma import Chroma
+from langchain_ollama import OllamaEmbeddings
+
+# 임베딩 모델
+embeddings = OllamaEmbeddings(model="nomic-embed-text")
+
+# 빈 벡터 저장소 생성
+vectorstore = Chroma(
+    collection_name="my_docs",
+    embedding_function=embeddings
+)

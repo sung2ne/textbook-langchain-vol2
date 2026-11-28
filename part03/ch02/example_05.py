@@ -1,4 +1,4 @@
-from langchain.text_splitter import TokenTextSplitter
+from langchain_text_splitters import TokenTextSplitter
 
 splitter = TokenTextSplitter(
     chunk_size=100,      # 토큰 수

@@ -1,48 +1,65 @@
 import streamlit as st
-from typing import List, Dict
+import time
+from datetime import datetime
 
 
-def display_search_results(query: str, results: List[Dict]):
-    """검색 결과 시각화"""
-    st.subheader(f"🔍 '{query}' 검색 결과")
+def create_monitoring_dashboard():
+    """모니터링 대시보드"""
+    st.header("📊 시스템 모니터링")
 
-    if not results:
-        st.info("검색 결과가 없습니다.")
-        return
+    # 메트릭 행
+    col1, col2, col3, col4 = st.columns(4)
 
-    # 결과 요약
-    st.write(f"총 {len(results)}개 결과")
+    with col1:
+        st.metric(
+            "총 질문 수",
+            len(st.session_state.get("messages", [])) // 2,
+            delta=1  # 예시 값(실제로는 직전 값과의 차이를 넣는다)
+        )
 
-    # 결과 목록
-    for i, result in enumerate(results, 1):
-        score = result.get("score", 0)
+    with col2:
+        st.metric(
+            "문서 수",
+            len(st.session_state.get("documents", [])),
+            delta=None
+        )
 
-        # 점수에 따른 색상
-        if score >= 0.8:
-            color = "🟢"
-        elif score >= 0.6:
-            color = "🟡"
-        else:
-            color = "🔴"
+    with col3:
+        avg_latency = st.session_state.get("avg_latency", 0)
+        st.metric(
+            "평균 응답 시간",
+            f"{avg_latency:.1f}s",
+            delta=f"-{0.1:.1f}s" if avg_latency > 0 else None  # 예시 값
+        )
 
-        with st.container():
-            col1, col2 = st.columns([4, 1])
+    with col4:
+        st.metric(
+            "상태",
+            "정상 ✓",
+            delta=None
+        )
 
-            with col1:
-                st.markdown(f"**{i}. {result.get('title', '문서')}** {color}")
-                st.markdown(f"_{result.get('content', '')[:150]}..._")
+    # 최근 활동
+    st.subheader("최근 활동")
 
-            with col2:
-                st.metric("관련도", f"{score:.0%}")
+    activities = st.session_state.get("activities", [])
+    if activities:
+        for activity in activities[-5:]:
+            st.write(f"• {activity['time']} - {activity['action']}")
+    else:
+        st.info("아직 활동이 없습니다.")
 
-            st.divider()
+
+def log_activity(action: str):
+    """활동 로깅"""
+    if "activities" not in st.session_state:
+        st.session_state.activities = []
+
+    st.session_state.activities.append({
+        "time": datetime.now().strftime("%H:%M:%S"),
+        "action": action
+    })
 
 
-# 테스트
-test_results = [
-    {"title": "LangChain 소개", "content": "LangChain은 LLM 프레임워크...", "score": 0.95},
-    {"title": "RAG 개념", "content": "RAG는 검색 증강 생성...", "score": 0.82},
-    {"title": "벡터 DB", "content": "벡터 데이터베이스는...", "score": 0.65},
-]
-
-display_search_results("LangChain", test_results)
+# 사용
+create_monitoring_dashboard()

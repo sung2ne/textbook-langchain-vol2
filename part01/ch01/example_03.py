@@ -1,9 +1,13 @@
 from langchain_ollama import OllamaEmbeddings
 
+# 임베딩 모델 초기화
 embeddings = OllamaEmbeddings(model="nomic-embed-text")
 
-# 텍스트를 벡터로 변환
-vector = embeddings.embed_query("LangChain은 LLM 애플리케이션 프레임워크입니다.")
+# 단일 텍스트 임베딩
+text = "오늘 날씨가 좋습니다."
+vector = embeddings.embed_query(text)
 
-print(f"벡터 차원: {len(vector)}")  # 768
-print(f"벡터 일부: {vector[:5]}")   # [0.123, -0.456, 0.789, ...]
+print(f"입력: {text}")
+print(f"벡터 길이: {len(vector)}")
+print(f"벡터 타입: {type(vector)}")
+print(f"처음 5개 값: {vector[:5]}")

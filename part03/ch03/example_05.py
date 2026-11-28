@@ -1,23 +1,5 @@
-# 유사도 검색 (기본)
-retriever = vectorstore.as_retriever(
-    search_type="similarity"
-)
+# 일반 유사도 검색
+# → "파이썬 기초", "파이썬 입문", "Python 시작" (비슷한 내용)
 
-# MMR (다양성 고려)
-retriever = vectorstore.as_retriever(
-    search_type="mmr",
-    search_kwargs={
-        "k": 5,
-        "fetch_k": 20,      # 후보 수
-        "lambda_mult": 0.5  # 다양성 (0=다양, 1=유사)
-    }
-)
-
-# 점수 임계값
-retriever = vectorstore.as_retriever(
-    search_type="similarity_score_threshold",
-    search_kwargs={
-        "score_threshold": 0.5,  # 최소 유사도
-        "k": 10
-    }
-)
+# MMR 검색
+# → "파이썬 기초", "파이썬 웹 개발", "파이썬 데이터 분석" (다양한 내용)

@@ -1,10 +1,9 @@
 from fastapi import FastAPI
 from fastapi.responses import StreamingResponse
-from langchain_community.vectorstores import Chroma
+from langchain_chroma import Chroma
 from langchain_ollama import OllamaEmbeddings
 from langchain_ollama import OllamaLLM
 import json
-import asyncio
 
 
 app = FastAPI()
@@ -15,7 +14,7 @@ class StreamingRAG:
 
     def __init__(self):
         self.embeddings = OllamaEmbeddings(model="nomic-embed-text")
-        self.llm = OllamaLLM(model="llama4")
+        self.llm = OllamaLLM(model="llama3.2")
         self.vectorstore = None
 
     def add_documents(self, documents):
@@ -34,7 +33,7 @@ class StreamingRAG:
             yield self._format_sse({"type": "error", "data": "문서가 없습니다"})
             return
 
-        results = self.vectorstore.similarity_search(question, k=k)
+        results = await self.vectorstore.asimilarity_search(question, k=k)
 
         # 3. 검색 결과 전송
         sources = [
@@ -61,9 +60,8 @@ class StreamingRAG:
 답변:"""
 
         # 6. LLM 스트리밍
-        for chunk in self.llm.stream(prompt):
+        async for chunk in self.llm.astream(prompt):
             yield self._format_sse({"type": "token", "data": chunk})
-            await asyncio.sleep(0)
 
         # 7. 완료
         yield self._format_sse({"type": "done"})

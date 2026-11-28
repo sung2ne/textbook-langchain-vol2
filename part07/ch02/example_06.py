@@ -1,66 +1,66 @@
-from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import JSONResponse
-from pydantic import ValidationError
+from fastapi import FastAPI, Depends, HTTPException, Security
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+import jwt  # PyJWT 패키지
+import os
+from datetime import datetime, timedelta, timezone
 
 
 app = FastAPI()
+security = HTTPBearer()
+
+# HS256 키는 32바이트 이상. 실제 키는 환경 변수 JWT_SECRET_KEY로 넣는다
+SECRET_KEY = os.environ.get(
+    "JWT_SECRET_KEY", "change-me-to-a-random-secret-of-32-bytes-or-more"
+)
+ALGORITHM = "HS256"
 
 
-# 커스텀 예외
-class RAGException(Exception):
-    def __init__(self, message: str, code: str = "RAG_ERROR"):
-        self.message = message
-        self.code = code
+def create_token(user_id: str) -> str:
+    """JWT 토큰 생성"""
+    payload = {
+        "sub": user_id,
+        "exp": datetime.now(timezone.utc) + timedelta(hours=24)
+    }
+    return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
 
 
-class DocumentNotFoundError(RAGException):
-    def __init__(self, message: str = "문서를 찾을 수 없습니다"):
-        super().__init__(message, "DOCUMENT_NOT_FOUND")
+def verify_token(credentials: HTTPAuthorizationCredentials = Security(security)) -> str:
+    """토큰 검증"""
+    try:
+        payload = jwt.decode(
+            credentials.credentials,
+            SECRET_KEY,
+            algorithms=[ALGORITHM]
+        )
+        return payload["sub"]
+    except jwt.ExpiredSignatureError:
+        raise HTTPException(status_code=401, detail="토큰이 만료되었습니다")
+    except jwt.InvalidTokenError:
+        raise HTTPException(status_code=401, detail="유효하지 않은 토큰입니다")
 
 
-class VectorStoreError(RAGException):
-    def __init__(self, message: str = "벡터 스토어 오류"):
-        super().__init__(message, "VECTORSTORE_ERROR")
-
-
-# 예외 핸들러
-@app.exception_handler(RAGException)
-async def rag_exception_handler(request: Request, exc: RAGException):
-    return JSONResponse(
-        status_code=400,
-        content={
-            "error": exc.code,
-            "message": exc.message
-        }
-    )
-
-
-@app.exception_handler(ValidationError)
-async def validation_exception_handler(request: Request, exc: ValidationError):
-    return JSONResponse(
-        status_code=422,
-        content={
-            "error": "VALIDATION_ERROR",
-            "details": exc.errors()
-        }
-    )
-
-
-@app.exception_handler(Exception)
-async def general_exception_handler(request: Request, exc: Exception):
-    return JSONResponse(
-        status_code=500,
-        content={
-            "error": "INTERNAL_ERROR",
-            "message": "서버 내부 오류가 발생했습니다"
-        }
-    )
-
-
-# 사용 예시
+# 인증 필요 엔드포인트
 @app.post("/query")
-async def query(request: QueryRequest):
-    if rag_service.vectorstore is None:
-        raise VectorStoreError("벡터 스토어가 초기화되지 않았습니다")
+def query(request: QueryRequest, user_id: str = Depends(verify_token)):
+    """인증된 사용자만 질의 가능"""
+    return rag_service.query(request.question, request.k)
 
+
+# API 키 방식
+from fastapi.security import APIKeyHeader
+
+api_key_header = APIKeyHeader(name="X-API-Key")
+VALID_API_KEYS = {"key1", "key2"}
+
+
+def verify_api_key(api_key: str = Security(api_key_header)):
+    """API 키 검증"""
+    if api_key not in VALID_API_KEYS:
+        raise HTTPException(status_code=403, detail="Invalid API Key")
+    return api_key
+
+
+@app.post("/query-with-key")
+def query_with_key(request: QueryRequest, api_key: str = Depends(verify_api_key)):
+    """API 키 인증"""
     return rag_service.query(request.question, request.k)

@@ -1,5 +1,7 @@
 from pdf2image import convert_from_path
 import pytesseract
+from langchain_core.documents import Document
+from typing import List
 
 
 def pdf_to_text_via_ocr(pdf_path: str) -> List[Document]:
