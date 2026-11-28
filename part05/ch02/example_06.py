@@ -1,6 +1,7 @@
-from langchain_community.vectorstores import Chroma
+from langchain_chroma import Chroma
 from langchain_ollama import OllamaEmbeddings
 from langchain_core.documents import Document
+from langchain_text_splitters import RecursiveCharacterTextSplitter
 from typing import List, Dict, Tuple
 import uuid
 
@@ -64,7 +65,11 @@ class HierarchicalRAG:
 
         # 자식만 벡터 저장소에
         if self.vectorstore is None:
-            self.vectorstore = Chroma.from_documents(child_docs, self.embeddings)
+            self.vectorstore = Chroma.from_documents(
+                child_docs,
+                self.embeddings,
+                collection_name="hierarchical_rag"  # 다른 예제의 기본 컬렉션과 섞이지 않게
+            )
         else:
             self.vectorstore.add_documents(child_docs)
 
@@ -174,5 +179,5 @@ print("\n=== 문맥과 함께 검색 ===")
 results = rag.search_with_context("에이전트 도구", k=1)
 for r in results:
     print(f"매칭: {r['matched_chunk'][:50]}...")
-    print(f"점수: {r['score']:.4f}")
+    print(f"점수: {r['score']:.4f}")  # Chroma 기본값은 거리(l2)라 작을수록 가깝다
     print(f"전체 문맥 길이: {len(r['full_context'])}자")

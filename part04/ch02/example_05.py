@@ -13,7 +13,7 @@ def reciprocal_rank_fusion(results_list: List[List[Document]],
         for rank, doc in enumerate(results):
             key = doc.page_content
 
-            # RRF 점수: 1 / (k + rank)
+            # RRF 점수: 1 / (k + 순위), 순위는 1부터 (enumerate는 0부터라 +1)
             score = 1 / (k + rank + 1)
             doc_scores[key] = doc_scores.get(key, 0) + score
             doc_objects[key] = doc

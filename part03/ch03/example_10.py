@@ -1,20 +1,17 @@
-from langchain.retrievers import ContextualCompressionRetriever
-from langchain.retrievers.document_compressors import LLMChainExtractor
-from langchain_ollama import OllamaLLM
+from langchain_classic.retrievers import EnsembleRetriever
+from langchain_community.retrievers import BM25Retriever
 
-llm = OllamaLLM(model="llama4")
+# BM25 (키워드 검색)
+bm25_retriever = BM25Retriever.from_documents(documents)
+bm25_retriever.k = 3
 
-# 압축기 생성
-compressor = LLMChainExtractor.from_llm(llm)
+# 벡터 검색
+vector_retriever = vectorstore.as_retriever(search_kwargs={"k": 3})
 
-# 압축 Retriever
-retriever = ContextualCompressionRetriever(
-    base_compressor=compressor,
-    base_retriever=vectorstore.as_retriever()
+# 앙상블 (하이브리드 검색)
+ensemble_retriever = EnsembleRetriever(
+    retrievers=[bm25_retriever, vector_retriever],
+    weights=[0.4, 0.6]  # 각 Retriever의 순위 점수(RRF)에 곱할 가중치
 )
 
-# 검색 결과에서 질문 관련 부분만 추출
-results = retriever.invoke("파이썬 설치 방법")
-
-# 원본: "파이썬은 1991년에 만들어졌습니다. 설치는 python.org에서..."
-# 압축: "설치는 python.org에서 다운로드하여 진행합니다."
+results = ensemble_retriever.invoke("LangChain 튜토리얼")
