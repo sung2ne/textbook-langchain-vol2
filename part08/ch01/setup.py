@@ -1,4 +1,3 @@
-# setup.py
 import os
 from pathlib import Path
 
@@ -8,6 +7,8 @@ def setup_project():
 
     # 디렉토리 생성
     dirs = [
+        "app",
+        "app/api",
         "app/api/routes",
         "app/services",
         "app/models",
@@ -30,7 +31,7 @@ def setup_project():
     # .env 파일 생성
     env_content = """# 환경 설정
 DEBUG=true
-LLM_MODEL=llama4
+LLM_MODEL=llama3.2
 EMBEDDING_MODEL=nomic-embed-text
 CHUNK_SIZE=500
 TOP_K=5

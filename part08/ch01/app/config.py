@@ -1,5 +1,4 @@
-# app/config.py
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
 from pathlib import Path
 
 
@@ -11,7 +10,7 @@ class Settings(BaseSettings):
     debug: bool = False
 
     # 모델 설정
-    llm_model: str = "llama4"
+    llm_model: str = "llama3.2"
     embedding_model: str = "nomic-embed-text"
 
     # RAG 설정
@@ -28,8 +27,8 @@ class Settings(BaseSettings):
     api_host: str = "0.0.0.0"
     api_port: int = 8000
 
-    class Config:
-        env_file = ".env"
+    # .env 파일에서 같은 이름(대소문자 무시)의 값을 읽는다
+    model_config = SettingsConfigDict(env_file=".env")
 
 
 # 설정 인스턴스

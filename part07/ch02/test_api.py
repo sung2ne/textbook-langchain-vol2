@@ -1,4 +1,3 @@
-# test_api.py
 import requests
 import json
 
@@ -15,7 +14,7 @@ def test_health():
 
 def test_upload_document():
     """문서 업로드 테스트"""
-    with open("test.txt", "w") as f:
+    with open("test.txt", "w", encoding="utf-8") as f:  # 서버가 UTF-8로 읽는다
         f.write("LangChain은 LLM 프레임워크입니다.")
 
     with open("test.txt", "rb") as f:

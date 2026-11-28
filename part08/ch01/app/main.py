@@ -1,4 +1,3 @@
-# app/main.py
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.config import settings
@@ -17,7 +16,7 @@ def create_app() -> FastAPI:
     app.add_middleware(
         CORSMiddleware,
         allow_origins=["*"],
-        allow_credentials=True,
+        allow_credentials=False,  # 쿠키를 쓰지 않는다(PART 07 Ch 02 「완전한 API 서버」 참고)
         allow_methods=["*"],
         allow_headers=["*"],
     )

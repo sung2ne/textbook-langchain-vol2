@@ -5,7 +5,7 @@ from typing import Dict
 class LLMEvaluator:
     """LLM 기반 평가기"""
 
-    def __init__(self, model: str = "llama4"):
+    def __init__(self, model: str = "llama3.2"):
         self.llm = OllamaLLM(model=model)
 
     def evaluate_faithfulness(self, answer: str, context: str) -> Dict:

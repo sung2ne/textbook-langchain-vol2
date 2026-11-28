@@ -1,4 +1,4 @@
-from langchain.text_splitter import RecursiveCharacterTextSplitter
+from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_core.documents import Document
 from typing import List, Dict
 import uuid
@@ -82,7 +82,7 @@ pip install langchain
 
 간단한 예제:
 from langchain_ollama import OllamaLLM
-llm = OllamaLLM(model="llama4")
+llm = OllamaLLM(model="llama3.2")
 result = llm.invoke("안녕하세요")
 """, metadata={"source": "langchain_guide.md"})
 ]

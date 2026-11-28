@@ -1,13 +1,14 @@
 from pathlib import Path
 from typing import List, Union
 import re
+from langchain_core.documents import Document
 
 
 class UnifiedDocumentProcessor:
     """통합 문서 처리기"""
 
     def __init__(self):
-        self.table_pattern = re.compile(r'\|.+\|[\s\n]+\|[\-\:]+\|[\s\n]+(\|.+\|[\s\n]*)+')
+        self.table_pattern = re.compile(r'\|.+\|[\s\n]+\|(?:[\-\:\s]+\|)+[\s\n]+(\|.+\|[\s\n]*)+')
 
     def process(self, content: str, source: str = None) -> List[Document]:
         """문서 처리"""

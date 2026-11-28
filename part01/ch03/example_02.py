@@ -1,4 +1,4 @@
-from langchain_community.embeddings import HuggingFaceEmbeddings
+from langchain_huggingface import HuggingFaceEmbeddings
 
 # all-MiniLM-L6-v2 (384 차원, 가벼움)
 embeddings_mini = HuggingFaceEmbeddings(

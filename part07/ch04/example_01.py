@@ -1,9 +1,9 @@
 from langchain_ollama import OllamaLLM
-from langchain.callbacks.streaming_stdout import StreamingStdOutCallbackHandler
+from langchain_core.callbacks import StreamingStdOutCallbackHandler
 
 
 # 기본 스트리밍
-llm = OllamaLLM(model="llama4")
+llm = OllamaLLM(model="llama3.2")
 
 # stream 메서드 사용
 for chunk in llm.stream("LangChain이란 무엇인가요?"):
@@ -12,7 +12,7 @@ for chunk in llm.stream("LangChain이란 무엇인가요?"):
 
 # 콜백 사용
 llm_with_callback = OllamaLLM(
-    model="llama4",
+    model="llama3.2",
     callbacks=[StreamingStdOutCallbackHandler()]
 )
 

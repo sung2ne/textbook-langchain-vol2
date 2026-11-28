@@ -1,4 +1,3 @@
-# app/models/document.py
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Optional, Dict

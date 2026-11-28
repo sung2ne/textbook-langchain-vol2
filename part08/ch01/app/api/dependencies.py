@@ -1,4 +1,3 @@
-# app/api/dependencies.py
 from functools import lru_cache
 from app.config import Settings, settings
 from app.services.rag_service import RAGService
