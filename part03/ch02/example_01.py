@@ -1,4 +1,4 @@
-from langchain.text_splitter import CharacterTextSplitter
+from langchain_text_splitters import CharacterTextSplitter
 
 text = """파이썬은 1991년에 만들어진 프로그래밍 언어입니다.
 

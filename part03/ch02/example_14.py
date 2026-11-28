@@ -1,4 +1,4 @@
-from langchain.text_splitter import RecursiveCharacterTextSplitter
+from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_core.documents import Document
 from typing import List
 
@@ -31,8 +31,8 @@ class DocumentProcessor:
         """문서 정제"""
         cleaned = []
         for doc in documents:
-            # 공백 정리
-            content = " ".join(doc.page_content.split())
+            # 줄마다 공백 정리 (단락을 나누는 줄바꿈은 남겨 분할기가 쓰게 한다)
+            content = "\n".join(" ".join(line.split()) for line in doc.page_content.split("\n"))
             # 빈 문서 제외
             if content.strip():
                 cleaned.append(Document(
@@ -53,7 +53,7 @@ class DocumentProcessor:
 
 
 # 사용
-processor = DocumentProcessor(chunk_size=400, chunk_overlap=40)
+processor = DocumentProcessor(chunk_size=100, chunk_overlap=10)
 
 # 샘플 문서
 documents = [
