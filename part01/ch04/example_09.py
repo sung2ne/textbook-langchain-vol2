@@ -1,3 +1,11 @@
+import numpy as np
+
+
+def cosine_similarity(vec1, vec2):
+    """코사인 유사도 (Ch 02와 같은 함수)"""
+    return np.dot(vec1, vec2) / (np.linalg.norm(vec1) * np.linalg.norm(vec2))
+
+
 def test_embedding_quality(embeddings, test_cases):
     """임베딩 품질 테스트
 

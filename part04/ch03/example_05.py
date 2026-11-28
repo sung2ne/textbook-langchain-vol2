@@ -1,4 +1,4 @@
-from langchain_community.vectorstores import Chroma
+from langchain_chroma import Chroma
 from langchain_ollama import OllamaEmbeddings
 from langchain_core.documents import Document
 from typing import List
@@ -9,7 +9,10 @@ class RetrieveAndRerank:
 
     def __init__(self, documents: List[Document], reranker=None):
         self.embeddings = OllamaEmbeddings(model="nomic-embed-text")
-        self.vectorstore = Chroma.from_documents(documents, self.embeddings)
+        self.vectorstore = Chroma.from_documents(
+            documents, self.embeddings,
+            collection_name="retrieve_and_rerank"  # 다른 예제의 기본 컬렉션과 섞이지 않게
+        )
         self.reranker = reranker or CrossEncoderReranker()
 
     def retrieve(self, query: str, initial_k: int = 20, final_k: int = 5):

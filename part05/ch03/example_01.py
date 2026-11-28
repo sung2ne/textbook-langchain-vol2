@@ -12,7 +12,7 @@ def parse_markdown_table(table_text: str) -> List[Dict]:
 
     # 헤더 추출
     header_line = lines[0]
-    headers = [h.strip() for h in header_line.split("|") if h.strip()]
+    headers = [h.strip() for h in header_line.strip("|").split("|")]
 
     # 구분선 건너뛰기
     data_start = 1
@@ -22,7 +22,8 @@ def parse_markdown_table(table_text: str) -> List[Dict]:
     # 데이터 추출
     rows = []
     for line in lines[data_start:]:
-        cells = [c.strip() for c in line.split("|") if c.strip()]
+        # 빈 칸도 칸으로 센다 (빈 칸이 있는 행이 빠지지 않게)
+        cells = [c.strip() for c in line.strip("|").split("|")]
         if len(cells) == len(headers):
             row = dict(zip(headers, cells))
             rows.append(row)

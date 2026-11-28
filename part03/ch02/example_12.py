@@ -1,6 +1,6 @@
 def get_splitter(document_type: str, chunk_size: int = 500):
     """문서 유형에 맞는 분할기 반환"""
-    from langchain.text_splitter import (
+    from langchain_text_splitters import (
         RecursiveCharacterTextSplitter,
         MarkdownTextSplitter,
         Language
@@ -36,4 +36,4 @@ def get_splitter(document_type: str, chunk_size: int = 500):
 
 # 사용
 splitter = get_splitter("markdown")
-chunks = splitter.split_text(markdown_content)
+chunks = splitter.split_text(markdown_text)  # 「마크다운 분할」의 markdown_text
