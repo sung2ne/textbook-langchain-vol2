@@ -1,15 +1,16 @@
-from langchain_community.document_loaders import CSVLoader
+from langchain_community.document_loaders import WebBaseLoader
 
-# 기본 로딩 (각 행이 하나의 문서)
-loader = CSVLoader("./data/products.csv")
+# 단일 URL
+loader = WebBaseLoader("https://example.com/article")
 documents = loader.load()
 
-# 특정 컬럼만 내용으로
-loader = CSVLoader(
-    "./data/products.csv",
-    source_column="product_name",
-    csv_args={"delimiter": ","}
-)
+# 여러 URL
+loader = WebBaseLoader([
+    "https://example.com/page1",
+    "https://example.com/page2",
+])
 documents = loader.load()
 
-print(f"총 {len(documents)}개 문서")
+for doc in documents:
+    print(f"URL: {doc.metadata['source']}")
+    print(f"내용: {doc.page_content[:100]}...")

@@ -70,6 +70,11 @@ test_cases = [
     {"question": "Q8", "difficulty": "easy"},
     {"question": "Q9", "difficulty": "medium"},
     {"question": "Q10", "difficulty": "hard"},
+    {"question": "Q11", "difficulty": "easy"},
+    {"question": "Q12", "difficulty": "hard"},
+    {"question": "Q13", "difficulty": "medium"},
+    {"question": "Q14", "difficulty": "easy"},
+    {"question": "Q15", "difficulty": "hard"},
 ]
 
 # 층화 분할

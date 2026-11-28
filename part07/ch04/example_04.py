@@ -1,5 +1,6 @@
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from langchain_ollama import OllamaLLM
+from typing import List
 import json
 
 
@@ -46,10 +47,10 @@ async def websocket_chat(websocket: WebSocket):
                 "data": ["검색 결과 1", "검색 결과 2"]
             })
 
-            # LLM 스트리밍
-            llm = OllamaLLM(model="llama4")
+            # LLM 스트리밍(앞 절처럼 astream으로 받아 이벤트 루프를 막지 않는다)
+            llm = OllamaLLM(model="llama3.2")
 
-            for chunk in llm.stream(question):
+            async for chunk in llm.astream(question):
                 await manager.send_message(websocket, {
                     "type": "token",
                     "data": chunk
