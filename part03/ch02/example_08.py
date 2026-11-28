@@ -1,4 +1,4 @@
-from langchain.text_splitter import Language, RecursiveCharacterTextSplitter
+from langchain_text_splitters import Language, RecursiveCharacterTextSplitter
 
 # Python 코드 분할
 python_splitter = RecursiveCharacterTextSplitter.from_language(

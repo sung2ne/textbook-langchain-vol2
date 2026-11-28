@@ -1,7 +1,7 @@
-from langchain_community.embeddings import HuggingFaceEmbeddings
+from langchain_huggingface import HuggingFaceEmbeddings
 
 # 기본 설정
-embeddings = HuggingFaceEmbeddings()  # 기본 모델 사용
+embeddings = HuggingFaceEmbeddings()  # 기본 모델: sentence-transformers/all-mpnet-base-v2
 
 # 모델 지정
 embeddings = HuggingFaceEmbeddings(
