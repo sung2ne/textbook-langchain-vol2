@@ -1,31 +1,29 @@
-from langchain.retrievers.self_query.base import SelfQueryRetriever
-from langchain.chains.query_constructor.base import AttributeInfo
-from langchain_ollama import OllamaLLM
+from langchain_classic.retrievers import ParentDocumentRetriever
+from langchain_core.stores import InMemoryStore
+from langchain_text_splitters import RecursiveCharacterTextSplitter
 
-# 메타데이터 스키마 정의
-metadata_field_info = [
-    AttributeInfo(
-        name="category",
-        description="문서 카테고리 (tutorial, reference, blog)",
-        type="string"
-    ),
-    AttributeInfo(
-        name="year",
-        description="작성 연도",
-        type="integer"
-    ),
-]
-
-llm = OllamaLLM(model="llama4")
-
-# SelfQueryRetriever 생성
-retriever = SelfQueryRetriever.from_llm(
-    llm=llm,
-    vectorstore=vectorstore,
-    document_contents="프로그래밍 관련 문서",
-    metadata_field_info=metadata_field_info
+# 자식 청크를 담을 벡터 저장소 (앞의 vectorstore와 따로 둔다)
+child_vectorstore = Chroma(
+    collection_name="child_chunks",
+    embedding_function=embeddings
 )
 
-# "2023년에 작성된 튜토리얼 찾아줘"
-# → 자동으로 filter={"category": "tutorial", "year": 2023} 적용
-results = retriever.invoke("2023년에 작성된 튜토리얼")
+# 문서 저장소 (부모 청크를 담는다)
+docstore = InMemoryStore()
+
+# 분할기
+child_splitter = RecursiveCharacterTextSplitter(chunk_size=200)
+parent_splitter = RecursiveCharacterTextSplitter(chunk_size=1000)
+
+retriever = ParentDocumentRetriever(
+    vectorstore=child_vectorstore,
+    docstore=docstore,
+    child_splitter=child_splitter,
+    parent_splitter=parent_splitter
+)
+
+# 문서 추가
+retriever.add_documents(documents)
+
+# 검색: 작은 청크로 매칭 → 큰 청크 반환
+results = retriever.invoke("파이썬 설치")
