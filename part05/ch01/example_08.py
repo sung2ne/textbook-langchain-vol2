@@ -1,66 +1,47 @@
-class HierarchicalDocumentProcessor:
-    """계층적 문서 처리기"""
+from collections import defaultdict
+from typing import List
 
-    def process(self, content: str, source: str) -> List[Document]:
-        """계층 구조 유지하며 처리"""
-        documents = []
-        hierarchy = []  # [h1, h2, h3, ...]
 
-        current_content = []
-        current_heading = None
+class MetadataIndex:
+    """메타데이터 인덱스"""
 
-        for line in content.split("\n"):
-            heading_match = re.match(r'^(#{1,6})\s+(.+)$', line)
+    def __init__(self):
+        self.indices = defaultdict(lambda: defaultdict(list))
 
-            if heading_match:
-                # 이전 내용 저장
-                if current_content and current_heading:
-                    doc = self._create_document(
-                        current_content, current_heading, hierarchy, source
-                    )
-                    documents.append(doc)
+    def add_document(self, doc_id: str, metadata: dict):
+        """문서 메타데이터 인덱싱"""
+        for key, value in metadata.items():
+            self.indices[key][value].append(doc_id)
 
-                # 계층 업데이트
-                level = len(heading_match.group(1))
-                title = heading_match.group(2)
+    def query(self, **filters) -> set:
+        """필터 조건으로 문서 ID 조회"""
+        result_sets = []
 
-                # 현재 레벨 이상 제거
-                hierarchy = hierarchy[:level - 1]
-                hierarchy.append(title)
-
-                current_heading = {"title": title, "level": level}
-                current_content = []
+        for key, value in filters.items():
+            if key in self.indices and value in self.indices[key]:
+                result_sets.append(set(self.indices[key][value]))
             else:
-                current_content.append(line)
+                return set()
 
-        # 마지막 섹션
-        if current_content and current_heading:
-            doc = self._create_document(
-                current_content, current_heading, hierarchy, source
-            )
-            documents.append(doc)
+        if not result_sets:
+            return set()
 
-        return documents
+        return set.intersection(*result_sets)
 
-    def _create_document(self, content, heading, hierarchy, source):
-        """문서 생성"""
-        return Document(
-            page_content="\n".join(content).strip(),
-            metadata={
-                "source": source,
-                "title": heading["title"],
-                "level": heading["level"],
-                "hierarchy": " > ".join(hierarchy),
-                "parent": hierarchy[-2] if len(hierarchy) > 1 else None
-            }
-        )
+    def get_unique_values(self, field: str) -> List:
+        """필드의 고유 값 조회"""
+        return list(self.indices.get(field, {}).keys())
 
 
 # 사용
-processor = HierarchicalDocumentProcessor()
-docs = processor.process(markdown_content, "guide.md")
+index = MetadataIndex()
 
-for doc in docs:
-    print(f"계층: {doc.metadata['hierarchy']}")
-    print(f"부모: {doc.metadata.get('parent', 'None')}")
-    print()
+for i, doc in enumerate(docs):
+    index.add_document(f"doc_{i}", doc.metadata)
+
+# 조회
+matching_ids = index.query(level=2)
+print(f"레벨 2 문서: {matching_ids}")
+
+# 고유 값 확인
+print(f"섹션 레벨: {index.get_unique_values('level')}")

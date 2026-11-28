@@ -1,0 +1,21 @@
+service: rag-api
+
+provider:
+  name: aws
+  runtime: python3.12
+  region: ap-northeast-2
+  memorySize: 1024
+  timeout: 30
+
+functions:
+  api:
+    handler: lambda_handler.handler
+    events:
+      - http:
+          path: /{proxy+}
+          method: any
+          cors: true
+
+custom:
+  pythonRequirements:
+    dockerizePip: true

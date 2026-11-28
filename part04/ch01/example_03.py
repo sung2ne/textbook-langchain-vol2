@@ -1,5 +1,5 @@
-from langchain.retrievers.multi_query import MultiQueryRetriever
-from langchain_community.vectorstores import Chroma
+from langchain_classic.retrievers.multi_query import MultiQueryRetriever
+from langchain_chroma import Chroma
 from langchain_ollama import OllamaEmbeddings
 from langchain_core.documents import Document
 
@@ -10,7 +10,11 @@ documents = [
     Document(page_content="임베딩은 텍스트를 벡터로 변환합니다."),
     Document(page_content="벡터 DB는 유사도 검색을 수행합니다."),
 ]
-vectorstore = Chroma.from_documents(documents, embeddings)
+vectorstore = Chroma.from_documents(
+    documents,
+    embeddings,
+    collection_name="query_transform"  # 다른 예제의 기본 컬렉션과 섞이지 않게
+)
 
 # MultiQueryRetriever
 retriever = MultiQueryRetriever.from_llm(

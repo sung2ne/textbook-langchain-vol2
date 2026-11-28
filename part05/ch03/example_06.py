@@ -12,14 +12,11 @@ def generate_image_caption(image_path: str) -> Document:
     # LLaVA 등 비전 모델 사용
     llm = OllamaLLM(model="llava")
 
-    prompt = f"""다음 이미지를 설명해주세요.
-    이미지에서 볼 수 있는 내용, 텍스트, 다이어그램 등을 상세히 설명하세요.
+    prompt = """다음 이미지를 설명해주세요.
+    이미지에서 볼 수 있는 내용, 텍스트, 다이어그램 등을 상세히 설명하세요."""
 
-    [이미지: data:image/png;base64,{image_data[:100]}...]
-    """
-
-    # 실제로는 멀티모달 API 사용 필요
-    caption = "이미지 설명이 여기에 생성됩니다."
+    # 이미지는 images 인자로 함께 보낸다
+    caption = llm.invoke(prompt, images=[image_data])
 
     return Document(
         page_content=caption,

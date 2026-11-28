@@ -7,7 +7,7 @@ class ContextManager:
 
     def __init__(self, max_tokens: int = 4000):
         self.max_tokens = max_tokens
-        self.chars_per_token = 4  # 근사값
+        self.chars_per_token = 4  # 영어 기준 근사값(한국어는 아래 설명 참고)
 
     def estimate_tokens(self, text: str) -> int:
         """토큰 수 추정"""

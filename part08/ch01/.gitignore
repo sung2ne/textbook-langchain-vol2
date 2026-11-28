@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# 환경
+.env
+
+# 데이터
+data/vectorstore/
+data/uploads/
+
+# IDE
+.vscode/
+.idea/
+
+# 테스트
+.pytest_cache/
+.coverage
+
+# 빌드
+dist/
+build/
+*.egg-info/

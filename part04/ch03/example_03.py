@@ -1,16 +1,21 @@
-from langchain.retrievers import ContextualCompressionRetriever
+from langchain_classic.retrievers import ContextualCompressionRetriever
 from langchain_cohere import CohereRerank
-from langchain_community.vectorstores import Chroma
+from langchain_chroma import Chroma
+from langchain_ollama import OllamaEmbeddings
 import os
 
 os.environ["COHERE_API_KEY"] = "your_api_key"
 
 # 기본 retriever
-vectorstore = Chroma.from_documents(documents, embeddings)
+embeddings = OllamaEmbeddings(model="nomic-embed-text")
+vectorstore = Chroma.from_documents(
+    documents, embeddings,
+    collection_name="cohere_rerank"  # 다른 예제의 기본 컬렉션과 섞이지 않게
+)
 base_retriever = vectorstore.as_retriever(search_kwargs={"k": 10})
 
-# Cohere 리랭커
-compressor = CohereRerank(top_n=3)
+# Cohere 리랭커 (model은 반드시 지정)
+compressor = CohereRerank(model="rerank-v5.0-fast", top_n=3)
 
 # 압축 retriever (리랭킹 적용)
 compression_retriever = ContextualCompressionRetriever(

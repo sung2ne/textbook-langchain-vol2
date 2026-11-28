@@ -1,5 +1,2 @@
-# 특정 카테고리만 검색
-results = vectorstore.similarity_search(
-    "검색어",
-    filter={"category": "tutorial"}
-)
+# 답변의 근거 제시
+print(f"출처: {doc.metadata['source']}, 페이지 {doc.metadata['page']}")

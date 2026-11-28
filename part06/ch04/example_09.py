@@ -44,19 +44,19 @@ class RAGImprovementSystem:
                     area="검색",
                     action="임베딩 모델 변경 또는 청킹 크기 조정",
                     priority=priority_map[issue.severity],
-                    expected_impact="Precision 10-20% 향상"
+                    expected_impact="Precision 10-20% 향상(예시 값)"
                 ),
                 "Recall": ImprovementAction(
                     area="검색",
                     action="검색 결과 수(k) 증가 또는 하이브리드 검색",
                     priority=priority_map[issue.severity],
-                    expected_impact="Recall 15-25% 향상"
+                    expected_impact="Recall 15-25% 향상(예시 값)"
                 ),
                 "MRR": ImprovementAction(
                     area="검색",
                     action="리랭킹 도입",
                     priority=priority_map[issue.severity],
-                    expected_impact="MRR 5-15% 향상"
+                    expected_impact="MRR 5-15% 향상(예시 값)"
                 )
             },
             "생성": {
@@ -64,7 +64,7 @@ class RAGImprovementSystem:
                     area="생성",
                     action="프롬프트 강화 (strict 모드)",
                     priority=priority_map[issue.severity],
-                    expected_impact="환각 30-50% 감소"
+                    expected_impact="환각 30-50% 감소(예시 값)"
                 )
             },
             "성능": {
@@ -72,7 +72,7 @@ class RAGImprovementSystem:
                     area="성능",
                     action="캐싱 및 배치 처리 도입",
                     priority=priority_map[issue.severity],
-                    expected_impact="지연 시간 40-60% 감소"
+                    expected_impact="지연 시간 40-60% 감소(예시 값)"
                 )
             }
         }
@@ -146,6 +146,7 @@ class RAGImprovementSystem:
 # 사용
 improvement_system = RAGImprovementSystem(mock_rag_system)
 
+# 예시 값
 current_metrics = {
     "precision@5": 0.55,
     "recall@5": 0.45,

@@ -1,4 +1,6 @@
 import numpy as np
+from langchain_ollama import OllamaEmbeddings
+from langchain_huggingface import HuggingFaceEmbeddings
 
 
 def compare_models(query, documents, models_dict):

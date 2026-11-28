@@ -18,7 +18,6 @@ class ImageToTextConverter:
             image_data = base64.b64encode(f.read()).decode()
 
         # LLaVA 모델로 설명 생성
-        # 실제로는 멀티모달 API 사용
         llm = OllamaLLM(model=self.model)
 
         prompt = """이 이미지를 상세히 설명해주세요.
@@ -29,8 +28,8 @@ class ImageToTextConverter:
         4. 차트라면 데이터의 의미
         """
 
-        # 실제 구현에서는 이미지와 함께 전송
-        description = "이미지 설명이 생성됩니다."
+        # 이미지는 images 인자로 함께 보낸다
+        description = llm.invoke(prompt, images=[image_data])
 
         return description
 
