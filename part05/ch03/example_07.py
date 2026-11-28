@@ -1,3 +1,6 @@
+from langchain_core.documents import Document
+
+
 class ChartProcessor:
     """차트 처리기"""
 

@@ -21,4 +21,4 @@ general = step_back_query(specific)
 
 print(f"구체적: {specific}")
 print(f"일반적: {general}")
-# 예: "LangChain과 벡터 데이터베이스 연동 방법"
+# 예: "LangChain과 벡터 데이터베이스 연동 방법" (출력 예시이며 실행마다 달라질 수 있습니다)

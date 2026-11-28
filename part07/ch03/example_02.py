@@ -48,3 +48,7 @@ def render_streaming_chat(api_url: str):
                 with sources_container.expander("출처"):
                     for src in sources:
                         st.write(f"- {src['content'][:100]}...")
+
+
+# 사용 (Ch 02 「완전한 API 서버」를 띄워 둔 상태에서)
+render_streaming_chat("http://localhost:8000")

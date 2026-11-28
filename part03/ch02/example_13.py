@@ -1,3 +1,6 @@
+from typing import List
+
+
 def analyze_chunks(chunks: List[str]):
     """청크 분석"""
     lengths = [len(chunk) for chunk in chunks]

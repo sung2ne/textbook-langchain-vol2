@@ -1,6 +1,7 @@
 from typing import Dict, List
 from dataclasses import dataclass
 import json
+import re
 
 
 @dataclass
@@ -37,12 +38,12 @@ class RAGEvaluator:
         rel_result = self.llm_evaluator.evaluate_relevance(question, answer)
         correct_result = self.llm_evaluator.evaluate_correctness(answer, ground_truth)
 
-        # 점수 추출 (간단한 파싱)
+        # 점수 추출 (간단한 파싱): 처음 나온 "X/5"의 숫자 X를 소수까지 읽는다
         def extract_score(result: Dict) -> float:
             text = result.get("raw_response", "")
-            for i in range(5, 0, -1):
-                if f"{i}/5" in text:
-                    return i / 5.0
+            match = re.search(r"(\d+(?:\.\d+)?)\s*/\s*5", text)
+            if match:
+                return min(float(match.group(1)), 5.0) / 5.0
             return 0.5
 
         metrics = {
