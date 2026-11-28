@@ -23,22 +23,25 @@ class RAGASMetrics:
 "예" 또는 "아니오"로만 답하세요."""
 
             result = self.llm_evaluator.llm.invoke(prompt)
-            relevances.append(1 if "예" in result else 0)
+            # 모델이 "예" 대신 "네"나 "yes"로 답하기도 해서 모두 긍정으로 본다
+            answer = result.strip().lower()
+            relevances.append(1 if answer.startswith(("예", "네", "yes")) else 0)
 
-        # 가중 평균 (상위가 더 중요)
         if not relevances or sum(relevances) == 0:
             return 0.0
 
-        weighted_sum = sum(
-            rel * (1.0 / (i + 1))
-            for i, rel in enumerate(relevances)
-        )
-        ideal_sum = sum(1.0 / (i + 1) for i in range(sum(relevances)))
+        # RAGAS 정의: 관련 컨텍스트가 나온 자리 k마다 Precision@k를 더해 관련 개수로 나눈다
+        score = 0.0
+        hits = 0
+        for k, rel in enumerate(relevances, start=1):
+            if rel:
+                hits += 1
+                score += hits / k  # Precision@k × v_k
 
-        return weighted_sum / ideal_sum if ideal_sum > 0 else 0.0
+        return score / hits
 
     def context_recall(self, ground_truth: str, contexts: List[str]) -> float:
-        """컨텍스트 재현율: 정답 정보가 컨텍스트에 있는지"""
+        """컨텍스트 재현율: 정답 정보가 컨텍스트에 있는지(주장별 판정 대신 숫자 하나로 묻는다)"""
         combined_context = "\n".join(contexts)
 
         prompt = f"""정답의 정보가 컨텍스트에 얼마나 포함되어 있는지 평가하세요.
@@ -56,10 +59,10 @@ class RAGASMetrics:
         try:
             return float(result.strip())
         except ValueError:
-            return 0.5
+            return 0.5  # 숫자로 읽지 못하면 0.5(판정 실패가 중간 점수에 섞이니 주의)
 
     def answer_similarity(self, answer: str, ground_truth: str) -> float:
-        """답변 유사도"""
+        """답변 유사도(RAGAS는 임베딩 코사인 유사도로 잰다. 여기서는 LLM에게 묻는다)"""
         prompt = f"""두 텍스트의 의미적 유사도를 평가하세요.
 
 텍스트1: {answer}
@@ -72,7 +75,7 @@ class RAGASMetrics:
         try:
             return float(result.strip())
         except ValueError:
-            return 0.5
+            return 0.5  # 숫자로 읽지 못하면 0.5(판정 실패가 중간 점수에 섞이니 주의)
 
 
 # 사용

@@ -1,5 +1,6 @@
 import pdfplumber
 from langchain_core.documents import Document
+from typing import List
 
 
 def extract_tables_from_pdf(pdf_path: str) -> List[Document]:

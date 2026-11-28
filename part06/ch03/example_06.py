@@ -105,11 +105,11 @@ class RegressionTester:
 # 사용
 regression_tester = RegressionTester()
 
-# 베이스라인 저장 (최초 또는 릴리스 시)
+# 베이스라인 저장 (최초 또는 릴리스 시). 아래 지표는 예시 값입니다
 baseline_metrics = {"precision@5": 0.75, "recall@5": 0.65, "mrr": 0.80}
-# regression_tester.save_baseline(baseline_metrics)
+regression_tester.save_baseline(baseline_metrics)
 
-# 현재 결과와 비교
+# 현재 결과와 비교 (예시 값)
 current_metrics = {"precision@5": 0.78, "recall@5": 0.58, "mrr": 0.81}
 comparison = regression_tester.compare_to_baseline(current_metrics, tolerance=0.05)
 regression_tester.print_comparison(comparison)

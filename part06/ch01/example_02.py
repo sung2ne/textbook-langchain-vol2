@@ -13,6 +13,7 @@ class RetrievalMetrics:
         if not retrieved_k:
             return 0.0
 
+        # 검색 결과가 k개보다 적으면 실제로 가져온 개수로 나눈다(k로 나누는 정의도 있다)
         return len(retrieved_k & relevant_set) / len(retrieved_k)
 
     def recall_at_k(self, retrieved: List[str], relevant: List[str], k: int) -> float:
@@ -36,7 +37,7 @@ class RetrievalMetrics:
         return 2 * p * r / (p + r)
 
     def mrr(self, retrieved: List[str], relevant: List[str]) -> float:
-        """MRR"""
+        """쿼리 하나의 RR. 여러 쿼리의 RR을 평균하면 MRR"""
         relevant_set = set(relevant)
 
         for i, doc in enumerate(retrieved):
