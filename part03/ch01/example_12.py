@@ -1,51 +1,34 @@
-from pathlib import Path
 from langchain_core.documents import Document
+from langchain_core.document_loaders import BaseLoader
+from typing import Iterator
+import os
 
 
-class DocumentLoaderUtils:
-    """문서 로더 유틸리티"""
+class CustomTextLoader(BaseLoader):
+    """커스텀 텍스트 로더"""
 
-    @staticmethod
-    def load_text_files(directory: str, pattern: str = "*.txt") -> List[Document]:
-        """텍스트 파일 로드"""
-        documents = []
-        path = Path(directory)
+    def __init__(self, directory: str, encoding: str = "utf-8"):
+        self.directory = directory
+        self.encoding = encoding
 
-        for file_path in path.glob(pattern):
-            with open(file_path, "r", encoding="utf-8") as f:
-                content = f.read()
+    def lazy_load(self) -> Iterator[Document]:
+        for filename in os.listdir(self.directory):
+            if filename.endswith(".txt"):
+                filepath = os.path.join(self.directory, filename)
 
-            doc = Document(
-                page_content=content,
-                metadata={"source": str(file_path), "filename": file_path.name}
-            )
-            documents.append(doc)
+                with open(filepath, "r", encoding=self.encoding) as f:
+                    content = f.read()
 
-        return documents
-
-    @staticmethod
-    def load_from_dict_list(data: List[dict], content_key: str = "content") -> List[Document]:
-        """딕셔너리 리스트에서 문서 생성"""
-        documents = []
-
-        for item in data:
-            content = item.pop(content_key, "")
-            doc = Document(page_content=content, metadata=item)
-            documents.append(doc)
-
-        return documents
-
-    @staticmethod
-    def merge_documents(documents: List[Document], separator: str = "\n\n") -> Document:
-        """여러 문서를 하나로 병합"""
-        merged_content = separator.join(doc.page_content for doc in documents)
-        merged_metadata = {
-            "source": "merged",
-            "document_count": len(documents)
-        }
-        return Document(page_content=merged_content, metadata=merged_metadata)
+                yield Document(
+                    page_content=content,
+                    metadata={
+                        "source": filepath,
+                        "filename": filename,
+                        "size": len(content)
+                    }
+                )
 
 
 # 사용
-docs = DocumentLoaderUtils.load_text_files("./documents")
-print(f"로드된 문서: {len(docs)}개")
+loader = CustomTextLoader("./my_documents")
+documents = loader.load()  # lazy_load()의 결과를 리스트로 모은다
