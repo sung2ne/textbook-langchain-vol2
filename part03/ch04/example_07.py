@@ -1,4 +1,5 @@
-from langchain.prompts import PromptTemplate
+from langchain_core.prompts import PromptTemplate
+from langchain_classic.chains import RetrievalQA
 
 template = """다음 문맥을 사용하여 질문에 답하세요.
 문맥에 답이 없으면 "정보가 없습니다"라고 말하세요.

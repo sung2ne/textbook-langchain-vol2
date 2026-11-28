@@ -52,7 +52,7 @@ class TestSetManager:
         versions = registry["test_sets"][name]["versions"]
 
         if version == "latest":
-            # 최신 버전
+            # 최신 버전(문자열 정렬이라 "1.10"이 "1.9"보다 앞에 온다. 버전이 10을 넘으면 숫자로 비교한다)
             if not versions:
                 return None
             version = sorted(versions.keys())[-1]
@@ -107,12 +107,12 @@ manager.register(
         "val": "langchain_test_val.json",
         "test": "langchain_test_test.json"
     },
-    metadata={"num_questions": 100, "source": "synthetic"}
+    metadata={"num_questions": 100, "source": "synthetic"}  # 예시 값
 )
 
 # 목록 조회
 for ts in manager.list_all():
     print(f"{ts['name']}: {ts['versions']}")
 
-# 데이터 로드
+# 데이터 로드(앞 실습의 파이프라인을 같은 폴더에서 돌렸다면 주석을 풀어 실행)
 # test_data = manager.load_split("langchain_qa", "test")
