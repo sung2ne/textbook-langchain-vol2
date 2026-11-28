@@ -1,22 +1,10 @@
-import json
-from langchain_core.documents import Document
+from langchain_community.document_loaders import JSONLoader
 
 
-def load_json_documents(file_path, content_key="content"):
-    """JSON 파일에서 문서 로드"""
-    with open(file_path, "r", encoding="utf-8") as f:
-        data = json.load(f)
-
-    documents = []
-    for item in data:
-        doc = Document(
-            page_content=item.get(content_key, ""),
-            metadata={k: v for k, v in item.items() if k != content_key}
-        )
-        documents.append(doc)
-
-    return documents
-
-
-# 사용
-documents = load_json_documents("./data/articles.json", content_key="body")
+# jq 스키마로 기사 목록을 고르고, 각 기사의 body를 내용으로 쓴다
+loader = JSONLoader(
+    file_path="./data/articles.json",
+    jq_schema=".articles[]",
+    content_key="body"
+)
+documents = loader.load()

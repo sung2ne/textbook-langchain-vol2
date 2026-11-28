@@ -14,6 +14,7 @@ class TestSetValidator:
     """테스트셋 검증기"""
 
     def __init__(self):
+        # 길이 기준과 아래 감점 값은 예시 기준값이다(데이터에 맞게 정한다)
         self.min_question_length = 10
         self.min_answer_length = 20
         self.max_question_length = 500
@@ -88,6 +89,7 @@ class TestSetValidator:
         """개선 권장사항"""
         recommendations = []
 
+        # 0.8·0.7은 예시 기준값이다
         if validation_result["validity_rate"] < 0.8:
             recommendations.append("유효성 비율이 80% 미만입니다. 테스트 케이스 검토가 필요합니다.")
 
