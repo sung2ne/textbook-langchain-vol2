@@ -14,7 +14,7 @@ results = find_similar_with_threshold(
     "맛있는 음식",
     documents,
     embeddings,
-    threshold=0.5
+    threshold=0.8
 )
 
 if not results:

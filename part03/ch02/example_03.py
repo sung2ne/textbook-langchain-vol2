@@ -1,4 +1,5 @@
 from langchain_core.documents import Document
+from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 documents = [
     Document(page_content="긴 문서 내용...", metadata={"source": "doc1.txt"}),
