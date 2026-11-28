@@ -8,7 +8,7 @@ class EmbeddingFactory:
             return OllamaEmbeddings(model=model)
 
         elif model_type == "huggingface":
-            from langchain_community.embeddings import HuggingFaceEmbeddings
+            from langchain_huggingface import HuggingFaceEmbeddings
             model = kwargs.get("model", "sentence-transformers/all-MiniLM-L6-v2")
             return HuggingFaceEmbeddings(model_name=model)
 

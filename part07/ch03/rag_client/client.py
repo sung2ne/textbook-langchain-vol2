@@ -1,10 +1,3 @@
-# rag_client/__init__.py
-from .client import RAGClient
-
-__all__ = ["RAGClient"]
-
-
-# rag_client/client.py
 import requests
 from typing import Dict, List, Optional
 from dataclasses import dataclass

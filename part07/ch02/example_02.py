@@ -1,96 +1,136 @@
-from langchain_community.vectorstores import Chroma
-from langchain_ollama import OllamaEmbeddings
-from langchain_ollama import OllamaLLM
-from langchain_core.documents import Document
-from typing import List, Dict, Optional
-import time
+from fastapi import FastAPI, HTTPException, UploadFile, File, BackgroundTasks
+from pydantic import BaseModel
+from typing import List
+import tempfile
+import os
+
+from rag_service import rag_service  # 앞 절의 rag_service.py
 
 
-class RAGService:
-    """RAG 서비스"""
+app = FastAPI(title="RAG API")
 
-    def __init__(self):
-        self.embeddings = OllamaEmbeddings(model="nomic-embed-text")
-        self.llm = OllamaLLM(model="llama4")
-        self.vectorstore: Optional[Chroma] = None
-        self.documents: List[Document] = []
 
-    def add_documents(self, documents: List[Document]):
-        """문서 추가"""
-        self.documents.extend(documents)
+# 요청/응답 모델
+class QueryRequest(BaseModel):
+    question: str
+    k: int = 5
 
-        if self.vectorstore is None:
-            self.vectorstore = Chroma.from_documents(
-                documents,
-                self.embeddings
-            )
+
+class DocumentInfo(BaseModel):
+    filename: str
+    chunks: int
+    status: str
+
+
+class QueryResponse(BaseModel):
+    answer: str
+    sources: List[dict]
+    latency_ms: float
+
+
+class StatsResponse(BaseModel):
+    document_count: int
+    vectorstore_ready: bool
+
+
+# 질의응답
+@app.post("/query", response_model=QueryResponse)
+def query(request: QueryRequest):
+    """질문에 대한 답변 생성"""
+    try:
+        result = rag_service.query(request.question, request.k)
+        return result
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+# 문서 업로드
+@app.post("/documents/upload")
+def upload_document(file: UploadFile = File(...)):
+    """문서 업로드"""
+    # 지원 형식 확인
+    if not file.filename.endswith((".pdf", ".txt")):
+        raise HTTPException(
+            status_code=400,
+            detail="지원하지 않는 파일 형식입니다. PDF 또는 TXT만 지원합니다."
+        )
+
+    # 임시 파일 저장
+    with tempfile.NamedTemporaryFile(delete=False, suffix=file.filename) as tmp:
+        content = file.file.read()
+        tmp.write(content)
+        tmp_path = tmp.name
+
+    try:
+        # 파일 처리
+        from langchain_community.document_loaders import PyPDFLoader, TextLoader
+        from langchain_text_splitters import RecursiveCharacterTextSplitter
+
+        if file.filename.endswith(".pdf"):
+            loader = PyPDFLoader(tmp_path)
         else:
-            self.vectorstore.add_documents(documents)
+            loader = TextLoader(tmp_path, encoding="utf-8")
 
-    def search(self, query: str, k: int = 5) -> List[Dict]:
-        """검색"""
-        if self.vectorstore is None:
-            return []
+        documents = loader.load()
 
-        results = self.vectorstore.similarity_search_with_score(query, k=k)
+        # 분할
+        splitter = RecursiveCharacterTextSplitter(
+            chunk_size=500,
+            chunk_overlap=50
+        )
+        chunks = splitter.split_documents(documents)
 
-        return [
-            {
-                "content": doc.page_content,
-                "source": doc.metadata.get("source", "unknown"),
-                "score": float(1 - score)
-            }
-            for doc, score in results
-        ]
+        # 소스 메타데이터 추가
+        for chunk in chunks:
+            chunk.metadata["source"] = file.filename
 
-    def generate(self, query: str, contexts: List[str]) -> str:
-        """답변 생성"""
-        context_text = "\n\n".join(contexts)
-
-        prompt = f"""다음 컨텍스트를 바탕으로 질문에 답하세요.
-
-컨텍스트:
-{context_text}
-
-질문: {query}
-
-답변:"""
-
-        return self.llm.invoke(prompt)
-
-    def query(self, question: str, k: int = 5) -> Dict:
-        """질의응답"""
-        start = time.time()
-
-        # 검색
-        results = self.search(question, k)
-
-        if not results:
-            return {
-                "answer": "관련 문서를 찾을 수 없습니다.",
-                "sources": [],
-                "latency_ms": (time.time() - start) * 1000
-            }
-
-        # 컨텍스트 추출
-        contexts = [r["content"] for r in results]
-
-        # 답변 생성
-        answer = self.generate(question, contexts)
+        # 벡터 스토어에 추가
+        rag_service.add_documents(chunks)
 
         return {
-            "answer": answer,
-            "sources": results,
-            "latency_ms": (time.time() - start) * 1000
+            "filename": file.filename,
+            "chunks": len(chunks),
+            "status": "success"
         }
 
-    def get_stats(self) -> Dict:
-        """통계"""
-        return {
-            "document_count": len(self.documents),
-            "vectorstore_ready": self.vectorstore is not None
-        }
+    finally:
+        os.unlink(tmp_path)
 
 
-# 서비스 인스턴스 (싱글톤)
-rag_service = RAGService()
+# 문서 목록
+@app.get("/documents")
+async def list_documents():
+    """업로드된 문서 목록"""
+    sources = set()
+    for doc in rag_service.documents:
+        sources.add(doc.metadata.get("source", "unknown"))
+
+    return {
+        "documents": list(sources),
+        "total_chunks": len(rag_service.documents)
+    }
+
+
+# 통계
+@app.get("/stats", response_model=StatsResponse)
+async def get_stats():
+    """시스템 통계"""
+    return rag_service.get_stats()
+
+
+# 검색만
+@app.post("/search")
+def search(request: QueryRequest):
+    """검색만 수행 (답변 생성 없이)"""
+    results = rag_service.search(request.question, request.k)
+    return {"results": results}
+
+
+# 헬스 체크
+@app.get("/health")
+async def health():
+    """헬스 체크"""
+    return {
+        "status": "healthy",
+        "vectorstore": rag_service.vectorstore is not None
+    }

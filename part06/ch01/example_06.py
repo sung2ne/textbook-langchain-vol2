@@ -30,7 +30,7 @@ def print_evaluation_report(results: Dict):
     print(f"종합 점수: {overall:.2%}")
     print("=" * 50)
 
-    # 등급
+    # 등급 (기준값 0.9·0.8·0.7·0.6은 예시이며 정해진 표준이 아니다)
     if overall >= 0.9:
         grade = "A (우수)"
     elif overall >= 0.8:
@@ -45,7 +45,7 @@ def print_evaluation_report(results: Dict):
     print(f"등급: {grade}")
 
 
-# 예시 결과
+# 예시 값(실제 실행 결과가 아니다)
 sample_results = {
     "average_metrics": {
         "precision@5": 0.75,

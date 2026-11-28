@@ -1,8 +1,17 @@
 from fastapi import FastAPI, HTTPException, UploadFile, File, Depends
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse
+from langchain_community.document_loaders import PyPDFLoader, TextLoader
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+from langchain_ollama import OllamaLLM
 from pydantic import BaseModel
 from typing import List, Optional
+import json
+import os
+import tempfile
 import uvicorn
+
+from rag_service import rag_service
 
 
 # 앱 생성
@@ -16,7 +25,7 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],  # 프로덕션에서는 특정 도메인만
-    allow_credentials=True,
+    allow_credentials=False,  # 쿠키를 쓰지 않는다. True로 하려면 도메인을 직접 적는다
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -66,7 +75,7 @@ async def health():
 
 
 @app.post("/query", response_model=QueryResponse, tags=["질의응답"])
-async def query(request: QueryRequest):
+def query(request: QueryRequest):
     """질문에 대한 답변 생성
 
     Args:
@@ -83,7 +92,7 @@ async def query(request: QueryRequest):
 
 
 @app.post("/search", tags=["검색"])
-async def search(request: QueryRequest):
+def search(request: QueryRequest):
     """검색만 수행
 
     답변 생성 없이 관련 문서만 검색합니다.
@@ -92,8 +101,42 @@ async def search(request: QueryRequest):
     return {"results": results, "count": len(results)}
 
 
+def stream_answer(question: str, k: int = 5):
+    """답변 스트리밍 (「스트리밍 응답」 절과 같다)"""
+    results = rag_service.search(question, k=k)
+
+    if not results:
+        yield f"data: {json.dumps({'type': 'error', 'content': '문서 없음'})}\n\n"
+        return
+
+    context_text = "\n\n".join(r["content"] for r in results)
+    prompt = f"""컨텍스트:
+{context_text}
+
+질문: {question}
+
+답변:"""
+
+    yield f"data: {json.dumps({'type': 'sources', 'content': results})}\n\n"
+
+    llm = OllamaLLM(model="llama3.2")
+    for chunk in llm.stream(prompt):
+        yield f"data: {json.dumps({'type': 'token', 'content': chunk})}\n\n"
+
+    yield f"data: {json.dumps({'type': 'done'})}\n\n"
+
+
+@app.get("/stream", tags=["질의응답"])
+async def stream_query(question: str):
+    """스트리밍 질의응답 (Server-Sent Events)"""
+    return StreamingResponse(
+        stream_answer(question),
+        media_type="text/event-stream"
+    )
+
+
 @app.post("/documents/upload", response_model=DocumentUploadResponse, tags=["문서"])
-async def upload_document(file: UploadFile = File(...)):
+def upload_document(file: UploadFile = File(...)):
     """문서 업로드
 
     PDF 또는 TXT 파일을 업로드하여 RAG 시스템에 추가합니다.
@@ -101,10 +144,34 @@ async def upload_document(file: UploadFile = File(...)):
     if not file.filename.endswith((".pdf", ".txt")):
         raise HTTPException(status_code=400, detail="PDF 또는 TXT만 지원")
 
-    # 처리 로직 (이전 코드 참조)
+    # 처리 로직 (「API 엔드포인트」 절과 같다)
+    with tempfile.NamedTemporaryFile(delete=False, suffix=file.filename) as tmp:
+        tmp.write(file.file.read())
+        tmp_path = tmp.name
+
+    try:
+        if file.filename.endswith(".pdf"):
+            loader = PyPDFLoader(tmp_path)
+        else:
+            loader = TextLoader(tmp_path, encoding="utf-8")
+
+        splitter = RecursiveCharacterTextSplitter(
+            chunk_size=500,
+            chunk_overlap=50
+        )
+        chunks = splitter.split_documents(loader.load())
+
+        for chunk in chunks:
+            chunk.metadata["source"] = file.filename
+
+        rag_service.add_documents(chunks)
+
+    finally:
+        os.unlink(tmp_path)
+
     return {
         "filename": file.filename,
-        "chunks": 0,  # 실제 처리 결과
+        "chunks": len(chunks),
         "status": "success"
     }
 

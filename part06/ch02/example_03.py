@@ -2,6 +2,8 @@ from langchain_ollama import OllamaLLM
 from langchain_core.documents import Document
 from typing import List, Dict
 from enum import Enum
+import json
+import re
 
 
 class QuestionType(Enum):
@@ -15,8 +17,8 @@ class QuestionType(Enum):
 class DiverseQuestionGenerator:
     """다양한 유형의 질문 생성기"""
 
-    def __init__(self, model: str = "llama4"):
-        self.llm = OllamaLLM(model=model)
+    def __init__(self, model: str = "llama3.2"):
+        self.llm = OllamaLLM(model=model, format="json")
 
         self.type_prompts = {
             QuestionType.FACTUAL: "사실을 확인하는 질문 (누가, 무엇을, 언제, 어디서)",
@@ -44,14 +46,13 @@ JSON 형식으로 응답하세요:
         response = self.llm.invoke(prompt)
 
         try:
-            import re
             json_match = re.search(r'\{.*\}', response, re.DOTALL)
             if json_match:
                 qa = json.loads(json_match.group())
                 qa["type"] = question_type.value
                 qa["source"] = document.metadata.get("source", "unknown")
                 return qa
-        except:
+        except json.JSONDecodeError:
             pass
 
         return {"question": "", "answer": "", "type": question_type.value}
