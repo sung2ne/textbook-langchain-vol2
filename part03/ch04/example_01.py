@@ -1,5 +1,5 @@
-from langchain.chains import RetrievalQA
-from langchain_community.vectorstores import Chroma
+from langchain_classic.chains import RetrievalQA
+from langchain_chroma import Chroma
 from langchain_ollama import OllamaEmbeddings
 from langchain_ollama import OllamaLLM
 from langchain_core.documents import Document
@@ -13,16 +13,23 @@ documents = [
 
 # 벡터 저장소
 embeddings = OllamaEmbeddings(model="nomic-embed-text")
-vectorstore = Chroma.from_documents(documents, embeddings)
+vectorstore = Chroma.from_documents(
+    documents,
+    embeddings,
+    collection_name="retrievalqa_basics"  # 다른 예제의 기본 컬렉션과 섞이지 않게
+)
 
 # LLM
-llm = OllamaLLM(model="llama4")
+llm = OllamaLLM(model="llama3.2")
+
+# Retriever (이 장의 뒤 예제도 이 retriever를 쓴다)
+retriever = vectorstore.as_retriever()
 
 # RetrievalQA 체인
 qa = RetrievalQA.from_chain_type(
     llm=llm,
     chain_type="stuff",
-    retriever=vectorstore.as_retriever()
+    retriever=retriever
 )
 
 # 질문
