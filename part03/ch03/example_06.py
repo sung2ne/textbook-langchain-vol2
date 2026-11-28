@@ -1,5 +1,10 @@
-# 일반 유사도 검색
-# → "파이썬 기초", "파이썬 입문", "Python 시작" (비슷한 내용)
+retriever = vectorstore.as_retriever(
+    search_type="mmr",
+    search_kwargs={
+        "k": 5,           # 최종 반환 수
+        "fetch_k": 20,    # 후보군 크기
+        "lambda_mult": 0.5
+    }
+)
 
-# MMR 검색
-# → "파이썬 기초", "파이썬 웹 개발", "파이썬 데이터 분석" (다양한 내용)
+results = retriever.invoke("파이썬")

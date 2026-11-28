@@ -1,19 +1,10 @@
-from langchain_community.vectorstores import Chroma
-from langchain_ollama import OllamaEmbeddings
-
-embeddings = OllamaEmbeddings(model="nomic-embed-text")
-
-# 영속적 저장소 생성
+# 나중에 다시 로드
 vectorstore = Chroma(
     collection_name="persistent_docs",
     embedding_function=embeddings,
-    persist_directory="./chroma_langchain_db"  # 저장 경로
+    persist_directory="./chroma_langchain_db"
 )
 
-# 문서 추가
-vectorstore.add_texts(
-    texts=["저장될 문서입니다."],
-    metadatas=[{"saved": True}]
-)
-
-print("데이터 저장 완료")
+# 기존 데이터로 검색
+results = vectorstore.similarity_search("문서")
+print(f"검색 결과: {len(results)}개")

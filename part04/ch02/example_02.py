@@ -1,6 +1,6 @@
-from langchain.retrievers import EnsembleRetriever
+from langchain_classic.retrievers import EnsembleRetriever
 from langchain_community.retrievers import BM25Retriever
-from langchain_community.vectorstores import Chroma
+from langchain_chroma import Chroma
 from langchain_ollama import OllamaEmbeddings
 
 # 임베딩
@@ -17,7 +17,7 @@ bm25_retriever.k = 3
 # 앙상블 검색기
 ensemble_retriever = EnsembleRetriever(
     retrievers=[bm25_retriever, vector_retriever],
-    weights=[0.5, 0.5]  # BM25 50%, Vector 50%
+    weights=[0.5, 0.5]  # 두 검색기의 순위에 같은 가중치
 )
 
 # 검색
