@@ -10,7 +10,7 @@ def init_session_state():
         "documents": [],
         "vectorstore": None,
         "settings": {
-            "model": "llama4",
+            "model": "llama3.2",
             "k": 5,
             "temperature": 0.7
         }
@@ -47,7 +47,7 @@ with st.sidebar:
 
     st.session_state.settings["model"] = st.selectbox(
         "모델",
-        ["llama4", "llama3.1", "mistral"],
+        ["llama3.2", "llama3.1", "mistral"],
         index=0
     )
 
@@ -79,3 +79,40 @@ for msg in st.session_state.messages:
             with st.expander("출처 보기"):
                 for source in msg["metadata"]["sources"]:
                     st.write(f"- {source}")
+
+
+import streamlit as st
+from langchain_ollama import OllamaLLM
+
+
+def stream_response(prompt: str, model: str = "llama3.2"):
+    """스트리밍 응답 생성"""
+    llm = OllamaLLM(model=model)
+
+    # 스트리밍 컨테이너
+    response_container = st.empty()
+    full_response = ""
+
+    # llm.stream()은 생성되는 조각을 차례로 돌려준다
+    for chunk in llm.stream(prompt):
+        full_response += chunk
+        response_container.markdown(full_response + "▌")
+
+    response_container.markdown(full_response)
+
+    return full_response
+
+
+# 대화형 인터페이스
+if prompt := st.chat_input("질문을 입력하세요"):
+    # 사용자 메시지 표시
+    with st.chat_message("user"):
+        st.write(prompt)
+
+    # 어시스턴트 응답 스트리밍
+    with st.chat_message("assistant"):
+        response = stream_response(prompt)
+
+    # 메시지 저장
+    add_message("user", prompt)
+    add_message("assistant", response)

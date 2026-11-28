@@ -1,0 +1,32 @@
+services:
+  api:
+    image: ${REGISTRY}/rag-api:${VERSION}
+    ports: !reset []  # 호스트 포트를 풀어 복제본 2개가 함께 뜨게 한다 (접속은 nginx로)
+    environment:
+      - DEBUG=false
+      - LOG_LEVEL=INFO
+    deploy:
+      replicas: 2
+      update_config:
+        parallelism: 1
+        delay: 10s
+      restart_policy:
+        condition: on-failure
+        max_attempts: 3
+
+  frontend:
+    image: ${REGISTRY}/rag-frontend:${VERSION}
+    deploy:
+      replicas: 1
+
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./ssl:/etc/nginx/ssl:ro
+    depends_on:
+      - api
+      - frontend

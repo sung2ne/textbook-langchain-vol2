@@ -1,39 +1,22 @@
-from langchain.schema import BaseRetriever, Document
-from typing import List
+def create_filtered_retriever(vectorstore, category):
+    """카테고리별 필터 Retriever"""
+    return vectorstore.as_retriever(
+        search_kwargs={
+            "k": 3,
+            "filter": {"category": category}
+        }
+    )
 
 
-class CustomRetriever(BaseRetriever):
-    """커스텀 Retriever"""
+# 카테고리별 Retriever
+tutorial_retriever = create_filtered_retriever(vectorstore, "tutorial")
+reference_retriever = create_filtered_retriever(vectorstore, "reference")
 
-    vectorstore: any
-    k: int = 5
-    min_score: float = 0.5
-
-    class Config:
-        arbitrary_types_allowed = True
-
-    def _get_relevant_documents(self, query: str) -> List[Document]:
-        """관련 문서 검색"""
-        # 점수와 함께 검색
-        results = self.vectorstore.similarity_search_with_relevance_scores(
-            query,
-            k=self.k * 2  # 필터링을 위해 더 많이 검색
-        )
-
-        # 점수 필터링
-        filtered = [
-            doc for doc, score in results
-            if score >= self.min_score
-        ]
-
-        return filtered[:self.k]
+# 두 Retriever로 차례로 검색한 뒤 결합
+def combined_search(query):
+    tutorial_results = tutorial_retriever.invoke(query)
+    reference_results = reference_retriever.invoke(query)
+    return tutorial_results + reference_results
 
 
-# 사용
-retriever = CustomRetriever(
-    vectorstore=vectorstore,
-    k=5,
-    min_score=0.6
-)
-
-results = retriever.invoke("AI 도구")
+results = combined_search("파이썬 함수")

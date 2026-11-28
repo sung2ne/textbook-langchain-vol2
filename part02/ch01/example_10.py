@@ -1,18 +1,13 @@
-# Ollama 임베딩 함수 (커스텀)
-from langchain_ollama import OllamaEmbeddings
+from chromadb.utils import embedding_functions
 
-
-class OllamaEmbeddingFunction:
-    def __init__(self, model="nomic-embed-text"):
-        self.embeddings = OllamaEmbeddings(model=model)
-
-    def __call__(self, input):
-        return self.embeddings.embed_documents(input)
-
+# Chroma에 들어 있는 Ollama 임베딩 함수
+ollama_ef = embedding_functions.OllamaEmbeddingFunction(
+    url="http://localhost:11434",
+    model_name="nomic-embed-text"
+)
 
 # 사용
-ollama_ef = OllamaEmbeddingFunction()
-collection = client.create_collection(
+collection = client.get_or_create_collection(
     name="ollama_collection",
     embedding_function=ollama_ef
 )

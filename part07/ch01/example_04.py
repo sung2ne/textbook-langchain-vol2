@@ -1,36 +1,32 @@
 import streamlit as st
-from langchain_ollama import OllamaLLM
-from langchain.callbacks.streaming_stdout import StreamingStdOutCallbackHandler
 
 
-def stream_response(prompt: str, model: str = "llama4"):
-    """스트리밍 응답 생성"""
-    llm = OllamaLLM(model=model)
+# 탭 레이아웃
+tab1, tab2, tab3 = st.tabs(["💬 채팅", "📄 문서", "⚙️ 설정"])
 
-    # 스트리밍 컨테이너
-    response_container = st.empty()
-    full_response = ""
+with tab1:
+    st.header("채팅")
+    # 채팅 인터페이스
 
-    # 스트리밍 (실제로는 콜백 사용)
-    for chunk in llm.stream(prompt):
-        full_response += chunk
-        response_container.markdown(full_response + "▌")
+with tab2:
+    st.header("문서 관리")
 
-    response_container.markdown(full_response)
+    col1, col2 = st.columns([2, 1])
 
-    return full_response
+    with col1:
+        st.subheader("업로드된 문서")
+        for i, doc in enumerate(st.session_state.get("documents", [])):
+            with st.expander(f"문서 {i + 1}"):
+                st.write(doc.page_content[:200] + "...")
+                st.json(doc.metadata)
 
+    with col2:
+        st.subheader("통계")
+        st.metric("총 문서 수", len(st.session_state.get("documents", [])))
+        st.metric("총 문자 수", sum(
+            len(d.page_content) for d in st.session_state.get("documents", [])
+        ))
 
-# 대화형 인터페이스
-if prompt := st.chat_input("질문을 입력하세요"):
-    # 사용자 메시지 표시
-    with st.chat_message("user"):
-        st.write(prompt)
-
-    # 어시스턴트 응답 스트리밍
-    with st.chat_message("assistant"):
-        response = stream_response(prompt)
-
-    # 메시지 저장
-    add_message("user", prompt)
-    add_message("assistant", response)
+with tab3:
+    st.header("설정")
+    # 설정 UI
