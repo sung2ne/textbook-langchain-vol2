@@ -1,10 +1,15 @@
-from langchain_community.document_loaders import PyPDFLoader
+from langchain_community.document_loaders import DirectoryLoader, TextLoader
 
-# PDF 로드 (페이지별)
-loader = PyPDFLoader("./documents/manual.pdf")
-pages = loader.load()
+# 폴더의 모든 txt 파일
+loader = DirectoryLoader(
+    "./documents",
+    glob="**/*.txt",
+    loader_cls=TextLoader,
+    loader_kwargs={"encoding": "utf-8"}
+)
 
-print(f"총 {len(pages)} 페이지")
+documents = loader.load()
+print(f"총 {len(documents)}개 문서 로드")
 
-for page in pages[:3]:
-    print(f"페이지 {page.metadata['page']}: {page.page_content[:50]}...")
+for doc in documents:
+    print(f"- {doc.metadata['source']}")
