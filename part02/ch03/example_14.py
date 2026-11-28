@@ -11,5 +11,5 @@ res = faiss.StandardGpuResources()
 # GPU 인덱스로 변환
 gpu_index = faiss.index_cpu_to_gpu(res, 0, cpu_index)
 
-# GPU에서 검색 (훨씬 빠름)
+# GPU에서 검색
 distances, indices = gpu_index.search(query, k)

@@ -1,4 +1,4 @@
-from langchain.text_splitter import TextSplitter
+from langchain_text_splitters import TextSplitter
 from typing import List
 
 

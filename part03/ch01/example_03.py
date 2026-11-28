@@ -1,15 +1,9 @@
-from langchain_community.document_loaders import DirectoryLoader, TextLoader
+from langchain_community.document_loaders import TextLoader
 
-# 폴더의 모든 txt 파일
-loader = DirectoryLoader(
-    "./documents",
-    glob="**/*.txt",
-    loader_cls=TextLoader,
-    loader_kwargs={"encoding": "utf-8"}
-)
-
+# 단일 파일
+loader = TextLoader("./documents/guide.txt", encoding="utf-8")
 documents = loader.load()
-print(f"총 {len(documents)}개 문서 로드")
 
-for doc in documents:
-    print(f"- {doc.metadata['source']}")
+print(f"로드된 문서 수: {len(documents)}")
+print(f"내용 미리보기: {documents[0].page_content[:100]}...")
+print(f"메타데이터: {documents[0].metadata}")

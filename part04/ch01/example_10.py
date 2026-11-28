@@ -1,5 +1,6 @@
 from enum import Enum
 from typing import List
+from langchain_core.prompts import PromptTemplate
 
 
 class QueryTransformationType(Enum):

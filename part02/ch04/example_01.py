@@ -1,4 +1,4 @@
-from langchain_community.vectorstores import Qdrant
+from langchain_qdrant import QdrantVectorStore
 from langchain_ollama import OllamaEmbeddings
 from langchain_core.documents import Document
 
@@ -9,16 +9,16 @@ documents = [
     Document(page_content="LangChain 프레임워크", metadata={"topic": "langchain"}),
 ]
 
-# 메모리 모드
-vectorstore = Qdrant.from_documents(
+# 메모리 모드 (서버 없이 실행)
+vectorstore = QdrantVectorStore.from_documents(
     documents,
     embeddings,
     location=":memory:",
     collection_name="test"
 )
 
-# 서버 모드
-vectorstore = Qdrant.from_documents(
+# 서버 모드 (위 docker 명령으로 Qdrant 서버를 띄운 뒤)
+vectorstore = QdrantVectorStore.from_documents(
     documents,
     embeddings,
     url="http://localhost:6333",
