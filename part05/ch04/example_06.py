@@ -1,4 +1,4 @@
-import fitz  # PyMuPDF
+import pymupdf
 from langchain_core.documents import Document
 from typing import List
 from pathlib import Path
@@ -15,7 +15,7 @@ class MultimodalPDFLoader:
         """PDF 로드 (텍스트 + 이미지)"""
         documents = []
 
-        with fitz.open(pdf_path) as doc:
+        with pymupdf.open(pdf_path) as doc:
             for page_num, page in enumerate(doc):
                 # 텍스트 추출
                 text = page.get_text()
@@ -33,10 +33,10 @@ class MultimodalPDFLoader:
                 images = page.get_images()
                 for img_idx, img in enumerate(images):
                     xref = img[0]
-                    pix = fitz.Pixmap(doc, xref)
+                    pix = pymupdf.Pixmap(doc, xref)
 
                     if pix.n - pix.alpha > 3:  # CMYK
-                        pix = fitz.Pixmap(fitz.csRGB, pix)
+                        pix = pymupdf.Pixmap(pymupdf.csRGB, pix)
 
                     # 이미지 저장
                     img_filename = f"{Path(pdf_path).stem}_p{page_num + 1}_img{img_idx}.png"

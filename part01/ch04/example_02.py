@@ -7,7 +7,7 @@ embeddings = OllamaEmbeddings(model="nomic-embed-text")
 embeddings = OllamaEmbeddings(
     model="nomic-embed-text",
     base_url="http://localhost:11434",  # Ollama 서버 주소
-    num_ctx=8192,                       # 컨텍스트 크기
+    num_ctx=2048,                       # 컨텍스트 크기 (nomic-embed-text의 최대값)
 )
 
 # 사용
